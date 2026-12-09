@@ -17,7 +17,6 @@ from omop_alchemy.cdm.model.vocabulary import (
     Domain,
     Drug_Strength,
     Relationship,
-    Source_To_Concept_Map,
     Vocabulary,
 )
 
@@ -106,4 +105,3 @@ class DeltaBundle:
     concept_synonym: tuple[Concept_Synonym, ...] | None = None
     provenance: tuple[ProvenanceRow, ...] = field(default=())
     drug_strength: tuple[Drug_Strength, ...] = ()
-    source_to_concept_map: tuple[Source_To_Concept_Map, ...] = ()

@@ -209,12 +209,6 @@ class _Run:
             )
             if concept_id is not None
         }
-        ids |= {
-            concept_id
-            for row in b.source_to_concept_map
-            for concept_id in (row.source_concept_id, row.target_concept_id)
-            if concept_id != 0
-        }
         return ids
 
     def reverse_of(self, relationship_id: str) -> str | None:
@@ -342,11 +336,6 @@ class _Run:
                 ),
             ),
             ("drug_strength", ((r.drug_concept_id, r.ingredient_concept_id) for r in b.drug_strength)),
-            (
-                "source_to_concept_map",
-                ((r.source_code, r.source_concept_id, r.source_vocabulary_id, r.target_concept_id)
-                 for r in b.source_to_concept_map),
-            ),
             ("provenance", (f"{r.subject_type}:{r.subject_key}" for r in b.provenance)),
         ]
         for table, keys in keyed:

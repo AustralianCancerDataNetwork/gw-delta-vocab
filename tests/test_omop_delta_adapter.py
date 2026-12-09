@@ -10,7 +10,6 @@ import pytest
 from omop_alchemy.cdm.model.vocabulary import (
     Concept,
     Drug_Strength,
-    Source_To_Concept_Map,
 )
 
 from bundle_builder import write_bundle
@@ -122,22 +121,31 @@ def test_preserves_optional_omop_tables_without_a_concept_file(tmp_path: Path) -
         "BOX_SIZE,VALID_START_DATE,VALID_END_DATE,INVALID_REASON\n"
         "100,200,5.5,300,,,,,,2025-01-01,2099-12-31,\n"
     )
-    (tmp_path / "source_to_concept_map.csv").write_text(
-        "source_code,source_concept_id,source_vocabulary_id,source_code_description,"
-        "target_concept_id,target_vocabulary_id,valid_start_date,valid_end_date,invalid_reason\n"
-        "LOCAL,0,LOCAL,Local code,100,RxNorm,2025-01-01,2099-12-31,\n"
-    )
 
     bundle = OmopDeltaAdapter().load(tmp_path)
 
     assert bundle.source.findings == ()
     assert bundle.concept == ()
     strength, = bundle.drug_strength
-    mapping, = bundle.source_to_concept_map
     assert isinstance(strength, Drug_Strength)
     assert (strength.amount_value, strength.amount_unit_concept_id) == (5.5, 300)
-    assert isinstance(mapping, Source_To_Concept_Map)
-    assert (mapping.source_concept_id, mapping.target_concept_id) == (0, 100)
+
+
+def test_source_to_concept_map_is_rejected_until_omop_alchemy_fixes_its_schema(tmp_path: Path) -> None:
+    folder = write_bundle(tmp_path / "delta")
+    (folder / "source_to_concept_map.csv").write_text(
+        "source_code,source_concept_id,source_vocabulary_id,source_code_description,"
+        "target_concept_id,target_vocabulary_id,valid_start_date,valid_end_date,invalid_reason\n"
+        "LOCAL,0,LOCAL,Local code,100,RxNorm,2025-01-01,2099-12-31,\n"
+    )
+
+    bundle = OmopDeltaAdapter().load(folder)
+
+    finding, = (f for f in bundle.source.findings if f.code == "A-TABLE-UNSUPPORTED")
+    assert finding.severity is Severity.ERROR
+    assert finding.key == "source_to_concept_map.csv"
+    assert "Maps to" in finding.message
+    assert not hasattr(bundle, "source_to_concept_map")
 
 
 def test_version_patch_operations_are_not_read_as_table_rows(tmp_path: Path) -> None:

@@ -21,14 +21,14 @@ from sqlalchemy import (
 from sqlalchemy.sql import FromClause, Select
 from sqlalchemy.sql.selectable import TableClause
 
-from gw_delta_vocab.adapters.layer_tables import OMOP_TABLES
+from gw_delta_vocab.adapters.layer_tables import HOST_ONLY_TABLES, OMOP_TABLES
 from gw_delta_vocab.composition.dialect import CatalogTable, DialectOps, Location
 from gw_delta_vocab.composition.plan import CompositionPlan, TableRecipe
 from gw_delta_vocab.model import Finding, Severity
 
 OMOP_KEYS = {
     definition.name: tuple(column.name for column in definition.primary_key)
-    for definition in (cast(Table, model.__table__) for model in OMOP_TABLES)
+    for definition in (cast(Table, model.__table__) for model in (*OMOP_TABLES, *HOST_ONLY_TABLES))
 }
 OMOP_KEYS["source_to_concept_map"] += ("target_concept_id",)
 

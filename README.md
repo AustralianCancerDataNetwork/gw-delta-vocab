@@ -99,7 +99,7 @@ Keep composing, validating and installing from the stack config, which still poi
 
 ## Known limits
 
-GBHI 2.1 is the verified installation and composition target. Composition supports DuckDB, one `default` profile and the `standard` role. Vocabulary tables are materialised in place, and compose keeps previous builds. The swap rewrites `serve_config` but does not restart servers, and does not wait for profile vectors (03 TR-16). Applying overrides, rebuilding ancestry for overrides, embeddings and plugin MCP tools are not implemented.
+GBHI 2.1 is the verified installation and composition target. Composition supports DuckDB, one `default` profile and the `standard` role. Vocabulary tables are materialised in place, and compose keeps previous builds. The swap rewrites `serve_config` but does not restart servers, and does not wait for profile vectors (03 TR-16). Applying overrides, rebuilding ancestry for overrides, embeddings and plugin MCP tools are not implemented. Releases cannot ship `source_to_concept_map` yet (`A-TABLE-UNSUPPORTED`): omop-alchemy 3.0.x adds non-CDM columns to that table, including a required `start_date`. Express source codes as non-standard concepts with `Maps to` relationships. Compose carries the host's own `source_to_concept_map` through unchanged.
 
 ## Development
 

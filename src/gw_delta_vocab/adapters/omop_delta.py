@@ -27,7 +27,6 @@ from omop_alchemy.cdm.model.vocabulary import (
     Domain,
     Drug_Strength,
     Relationship,
-    Source_To_Concept_Map,
     Vocabulary,
 )
 from omop_alchemy.cdm.specification import FIELD_LEVEL_CSV
@@ -89,8 +88,17 @@ _MODELS = {
     model.__tablename__: model
     for model in (
         Vocabulary, Concept_Class, Domain, Concept, Relationship,
-        Concept_Relationship, Concept_Ancestor, Concept_Synonym, Drug_Strength, Source_To_Concept_Map,
+        Concept_Relationship, Concept_Ancestor, Concept_Synonym, Drug_Strength,
     )
+}
+# Tables a release may not ship yet. source_to_concept_map: omop-alchemy 3.0.x adds non-CDM
+# columns to it (start_date NOT NULL via DatedEvent), so its rows cannot be stored or composed.
+# Drop this entry once omop-alchemy ships its schema fix.
+_UNSUPPORTED_TABLES = {
+    "source_to_concept_map": (
+        "source_to_concept_map is not supported yet (omop-alchemy 3.0.x schema). "
+        "Express source codes as non-standard concepts with 'Maps to' relationships."
+    ),
 }
 _TABLE_FILES = {f"{table}{suffix}.csv" for table in _MODELS for suffix in ("", "_delta")}
 _FLAG_TYPES = {
@@ -348,7 +356,6 @@ class OmopDeltaAdapter:
             concept_synonym=tables["concept_synonym"],
             provenance=provenance,
             drug_strength=tables["drug_strength"] or (),
-            source_to_concept_map=tables["source_to_concept_map"] or (),
         )
 
     @staticmethod
@@ -370,6 +377,10 @@ class OmopDeltaAdapter:
                 continue
             rows = intake.read_table(table, files[0], tuple(columns[table]))
             tables[table] = tuple(model(**row) for row in rows or ())
+        for table, message in _UNSUPPORTED_TABLES.items():
+            for suffix in ("", "_delta"):
+                if (path := intake.path(f"{table}{suffix}.csv")) is not None:
+                    intake.add("A-TABLE-UNSUPPORTED", Severity.ERROR, table, path.name, message)
         return tables
 
     @staticmethod

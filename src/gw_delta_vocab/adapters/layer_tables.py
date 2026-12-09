@@ -48,8 +48,10 @@ OMOP_TABLES = (
     Concept_Ancestor,
     Concept_Synonym,
     Drug_Strength,
-    Source_To_Concept_Map,
 )
+# Host tables compose carries through unchanged; no layer writes them. See _UNSUPPORTED_TABLES
+# in adapters/omop_delta.py for why source_to_concept_map is here.
+HOST_ONLY_TABLES = (Source_To_Concept_Map,)
 
 
 def registry_tables(schema: str) -> tuple[Table, Table]:
@@ -96,11 +98,7 @@ def _omop_table(metadata: MetaData, source: Table) -> Table:
             col.name,
             col.type,
             nullable=col.nullable,
-            primary_key=col.primary_key
-            or (
-                source.name == "source_to_concept_map"
-                and col.name == "target_concept_id"
-            ),
+            primary_key=col.primary_key,
             autoincrement=False,
         )
         for col in source.columns
