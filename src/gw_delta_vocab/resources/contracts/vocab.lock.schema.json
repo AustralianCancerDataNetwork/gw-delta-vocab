@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vocabulary lock",
+  "contract_version": "1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "profile", "profile_hash", "host", "layers", "classification_sha256"],
+  "properties": {
+    "contract_version": {"const": "1.0"},
+    "profile": {"$ref": "#/$defs/identifier"},
+    "profile_hash": {"$ref": "#/$defs/sha256"},
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vocabulary_version", "cdm_file_sha256"],
+      "properties": {
+        "vocabulary_version": {"$ref": "#/$defs/identifier"},
+        "cdm_file_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "version", "role", "bundle_sha256", "descriptor_sha256", "ancestry_sha256"],
+        "properties": {
+          "id": {"$ref": "#/$defs/identifier"},
+          "version": {"$ref": "#/$defs/identifier"},
+          "role": {"$ref": "#/$defs/identifier"},
+          "bundle_sha256": {"$ref": "#/$defs/sha256"},
+          "descriptor_sha256": {"$ref": "#/$defs/sha256"},
+          "ancestry_sha256": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    },
+    "classification_sha256": {"$ref": "#/$defs/sha256"},
+    "hold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["held_by", "hold_id"],
+      "properties": {
+        "held_by": {"$ref": "#/$defs/identifier"},
+        "hold_id": {"$ref": "#/$defs/identifier"}
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
+  }
+}

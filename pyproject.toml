@@ -1,0 +1,65 @@
+[project]
+name = "gw-delta-vocab"
+dynamic = ["version"]
+description = "Install OMOP delta vocabularies as groundworkers layers."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "groundworkers[tui,duckdb]>=0.15,<1",
+  "oa-configurator>=2.1,<3",
+  "omop-alchemy>=3,<4",
+  "pydantic>=2,<3",
+  "sqlalchemy>=2,<3",
+]
+
+[project.scripts]
+gw-delta-vocab = "gw_delta_vocab.setup_cli:main"
+
+[project.optional-dependencies]
+dev = [
+  "jsonschema>=4,<5",
+  "pytest>=9,<10",
+  "ruff>=0.4",
+  "ty>=0.0.59",
+]
+
+# Groundworkers discovers the plugin object through this group. The left-hand
+# name is cosmetic; the object it points at must already be constructed.
+[project.entry-points."groundworkers.plugins"]
+gw_delta_vocab = "gw_delta_vocab.plugin:plugin"
+
+# oa-configurator discovers the config class through its own group, so
+# `omop-config` can render and validate this plugin's settings.
+[project.entry-points."omop.config"]
+gw_delta_vocab = "gw_delta_vocab.config:GwDeltaVocabConfig"
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+source = "vcs"
+raw-options = { root = "../../..", tag_regex = '^gw-delta-vocab-v(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$' }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gw_delta_vocab"]
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+constraint-dependencies = ["setuptools>=83.0.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+markers = ["live: needs a live host stack; run with --live --live-config=<stack.toml>"]
+
+[tool.ruff]
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# Pinned explicitly: ruff's implicit default rule set widens between releases,
+# which would otherwise break CI on a ruff upgrade rather than on a code change.
+select = ["E4", "E7", "E9", "F", "I", "UP", "RUF"]
+
+[tool.ty.src]
+include = ["src"]

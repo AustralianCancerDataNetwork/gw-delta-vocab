@@ -1,0 +1,5702 @@
+{
+ "format": "gw-delta-vocab/host-snapshot/1",
+ "vocabulary_version": "v5.0 29-AUG-26",
+ "vocabulary_ids": [
+  "ATC",
+  "CDM",
+  "Cancer Modifier",
+  "Cohort Type",
+  "Concept Class",
+  "Condition Status",
+  "Condition Type",
+  "Cost",
+  "Cost Type",
+  "Death Type",
+  "Device Type",
+  "Domain",
+  "Drug Type",
+  "Episode",
+  "Ethnicity",
+  "Gender",
+  "HemOnc",
+  "ICD10CM",
+  "ICD10PCS",
+  "ICDO3",
+  "Korean Revenue Code",
+  "LOINC",
+  "Language",
+  "Meas Type",
+  "Metadata",
+  "None",
+  "Note Type",
+  "OMOP Extension",
+  "OSM",
+  "Obs Period Type",
+  "Observation Type",
+  "Plan",
+  "Plan Stop Reason",
+  "Procedure Type",
+  "Race",
+  "Relationship",
+  "RxNorm",
+  "SNOMED",
+  "SOPT",
+  "Sponsor",
+  "Type Concept",
+  "UB04 Point of Origin",
+  "UB04 Pri Typ of Adm",
+  "UB04 Pt dis status",
+  "UB04 Typ bill",
+  "UCUM",
+  "US Census",
+  "Visit",
+  "Visit Type",
+  "Vocabulary"
+ ],
+ "concept_class_ids": [
+  "10th level",
+  "11-digit NDC",
+  "11th level",
+  "12th level",
+  "2-dig nonbill code",
+  "2nd level",
+  "3-char billing code",
+  "3-char nonbill code",
+  "3-dig billing E code",
+  "3-dig billing V code",
+  "3-dig billing code",
+  "3-dig nonbill E code",
+  "3-dig nonbill V code",
+  "3-dig nonbill code",
+  "3rd level",
+  "4-char billing code",
+  "4-char nonbill code",
+  "4-dig billing E code",
+  "4-dig billing V code",
+  "4-dig billing code",
+  "4-dig nonbill E code",
+  "4-dig nonbill V code",
+  "4-dig nonbill code",
+  "4th level",
+  "5-char billing code",
+  "5-char nonbill code",
+  "5-dig billing E code",
+  "5-dig billing V code",
+  "5-dig billing code",
+  "5th level",
+  "6-char billing code",
+  "6-char nonbill code",
+  "6-dig billing code",
+  "6th level",
+  "7-char billing code",
+  "7-char nonbill code",
+  "7th level",
+  "8th level",
+  "9-digit NDC",
+  "9th level",
+  "AJCC Category",
+  "AJCC Chapter",
+  "AMP",
+  "AMPP",
+  "APC",
+  "ATC",
+  "ATC 1st",
+  "ATC 2nd",
+  "ATC 3rd",
+  "ATC 4th",
+  "ATC 5th",
+  "AU Qualifier",
+  "AU Substance",
+  "Admin Concept",
+  "Admitting Source",
+  "Aggregate Meas",
+  "Anatom Main Group",
+  "Anatomy",
+  "Animal Drug",
+  "Answer",
+  "Attribute",
+  "Benefit",
+  "BioCondition",
+  "Biobank Flag",
+  "Biological Function",
+  "Blood Pressure Pos",
+  "Blood/Immune Disease",
+  "Body Structure",
+  "Brand Name",
+  "Branded Dose Group",
+  "Branded Drug",
+  "Branded Drug Box",
+  "Branded Drug Comp",
+  "Branded Drug Form",
+  "Branded Pack",
+  "Branded Pack Box",
+  "CAP Header",
+  "CAP Protocol",
+  "CAP Value",
+  "CAP Variable",
+  "CAT",
+  "CAT Short",
+  "CDM",
+  "CDT",
+  "CDT Hierarchy",
+  "CPT4",
+  "CPT4 Hierarchy",
+  "CPT4 Modifier",
+  "CVX",
+  "Canonical",
+  "Canonical Unit",
+  "Category",
+  "Cellular Therapy",
+  "Chart Availability",
+  "Chem Subgroup",
+  "Chem Substance",
+  "Chemical Structure",
+  "Circulatory Disease",
+  "Claims Attachment",
+  "Clinical Dose Group",
+  "Clinical Drug",
+  "Clinical Drug Box",
+  "Clinical Drug Comp",
+  "Clinical Drug Form",
+  "Clinical Finding",
+  "Clinical Observation",
+  "Clinical Pack",
+  "Clinical Pack Box",
+  "Cohort",
+  "Component",
+  "Component Class",
+  "Concept Class",
+  "Concept Relationship",
+  "Condition",
+  "Condition Cohort",
+  "Condition Occur Type",
+  "Condition Status",
+  "Condition Type",
+  "Congenital Disease",
+  "Containered Pack",
+  "Context",
+  "Context-dependent",
+  "ConvSet",
+  "Core",
+  "Cosmetic",
+  "Cost Type",
+  "Currency",
+  "Custom Unit",
+  "DNA Variant",
+  "DRG",
+  "DRG Type",
+  "Death Type",
+  "Detail",
+  "Device",
+  "Device Type",
+  "Diagnosis",
+  "Diagnosis Code Type",
+  "Diagnosis Type",
+  "Diagnostic Category",
+  "Digestive Disease",
+  "Dimension",
+  "Direction",
+  "Discharge Dispo",
+  "Discharge Status",
+  "Disease Dynamic",
+  "Disease Extent",
+  "Disinfectant",
+  "Disorder",
+  "Disposition",
+  "Doc Kind",
+  "Doc Role",
+  "Doc Setting",
+  "Doc Subject Matter",
+  "Doc Type of Service",
+  "Domain",
+  "Dose Form",
+  "Dose Form Group",
+  "Drug",
+  "Drug Class",
+  "Drug Cohort",
+  "Drug Exposure Type",
+  "Drug Interaction",
+  "Drug Product",
+  "Drug Type",
+  "Drug form",
+  "ETC",
+  "Ear Disease",
+  "Encounter Type",
+  "Endocrine Disease",
+  "Enrollment Basis",
+  "Episode Type",
+  "Episode of Care",
+  "Ethnicity",
+  "Event",
+  "Extension/Invasion",
+  "External Cause",
+  "Eye Disease",
+  "Field",
+  "Finding",
+  "Food",
+  "Form",
+  "Frequency",
+  "Frequency code",
+  "Full",
+  "GCN_SEQNO",
+  "GPI",
+  "Gemscript",
+  "Gemscript THIN",
+  "Gender",
+  "Gene DNA Variant",
+  "Gene Protein Variant",
+  "Gene RNA Variant",
+  "Gene Variant",
+  "Genetic Variation",
+  "Genitourinary Dis",
+  "HCPCS",
+  "HCPCS Class",
+  "HCPCS Modifier",
+  "HES Specialty",
+  "HLGT",
+  "HLT",
+  "Health Service",
+  "Hispanic",
+  "Histopattern",
+  "ICD10 Chapter",
+  "ICD10 Hierarchy",
+  "ICD10 Histology",
+  "ICD10 SubChapter",
+  "ICD10 code",
+  "ICD10PCS",
+  "ICD10PCS Hierarchy",
+  "ICD9CM E code",
+  "ICD9CM V code",
+  "ICD9CM code",
+  "ICD9CM non-bill code",
+  "ICD9Proc Chapter",
+  "ICD9Proc non-bill",
+  "ICDO Condition",
+  "ICDO Histology",
+  "ICDO Topography",
+  "ISBT Attrib cat",
+  "ISBT Attrib group",
+  "ISBT Attrib value",
+  "ISBT Category",
+  "ISBT Class",
+  "ISBT Modifier",
+  "ISBT Product",
+  "Imaging Material",
+  "Inactive Concept",
+  "Ind / CI",
+  "Indication",
+  "Indicator",
+  "Infectious Disease",
+  "Ingredient",
+  "Injury",
+  "Issue",
+  "KCD7 code",
+  "LLT",
+  "LOINC",
+  "LOINC Class",
+  "LOINC Component",
+  "LOINC Document Type",
+  "LOINC Group",
+  "LOINC Hierarchy",
+  "LOINC Method",
+  "LOINC Property",
+  "LOINC Scale",
+  "LOINC System",
+  "LOINC Time",
+  "Lab Test",
+  "LabSet",
+  "Language",
+  "Life circumstance",
+  "Link Assertion",
+  "Linkage Assertion",
+  "Linkage Concept",
+  "Location",
+  "MDC",
+  "MEDRT Extension",
+  "MS-DRG",
+  "Main Heading",
+  "Margin",
+  "Marketed Product",
+  "Meas Class",
+  "Meas Type",
+  "Measurement",
+  "Mechanism of Action",
+  "Med Product Pack",
+  "Med Product Unit",
+  "MedDRA",
+  "MedSet",
+  "Medical supply",
+  "Medicinal Product",
+  "Mental Disease",
+  "Metadata",
+  "Metal level",
+  "Metastasis",
+  "Misc",
+  "Misc Order",
+  "Modality",
+  "Model Comp",
+  "Module",
+  "Monitoring",
+  "Morph Abnormality",
+  "Multilex",
+  "Multiple Ingredients",
+  "Multum",
+  "NAACCR Proc Schema",
+  "NAACCR Procedure",
+  "NAACCR Schema",
+  "NAACCR Value",
+  "NAACCR Variable",
+  "NFC",
+  "NUCC",
+  "Namespace Concept",
+  "Navi Concept",
+  "Neoplasm",
+  "Nervous Disease",
+  "Nodes",
+  "Non-Stand Allergenic",
+  "Note Domain",
+  "Note Kind",
+  "Note Provider Role",
+  "Note Service Type",
+  "Note Setting",
+  "Note Type",
+  "OTC Drug",
+  "OXMIS",
+  "Obs Period Type",
+  "Observable Entity",
+  "Observation",
+  "Observation Type",
+  "Organism",
+  "PPI Modifier",
+  "PT",
+  "Patient Status",
+  "Payer",
+  "Perinatal Disease",
+  "Permissible Range",
+  "Pharma Preparation",
+  "Pharma Subgroup",
+  "Pharma/Biol Product",
+  "Pharmacokinetics",
+  "Pharmacologic Class",
+  "Physical Force",
+  "Physical Object",
+  "Physician Specialty",
+  "Physiologic Effect",
+  "Place of Service",
+  "Plan Stop Reason",
+  "Plasma Derivative",
+  "Precise Ingredient",
+  "Precoordinated pair",
+  "Pregnancy",
+  "Prescription Drug",
+  "Previous",
+  "Proc Group",
+  "Proc Hierarchy",
+  "Procedure",
+  "Procedure Code Type",
+  "Procedure Drug",
+  "Procedure Occur Type",
+  "Procedure Type",
+  "Program",
+  "Protein Variant",
+  "Provider",
+  "Provider Specialty",
+  "Qualifier Value",
+  "Quality Metric",
+  "Quant Branded Box",
+  "Quant Branded Drug",
+  "Quant Clinical Box",
+  "Quant Clinical Drug",
+  "Question",
+  "Question source",
+  "RNA Variant",
+  "Race",
+  "Radiology",
+  "Read",
+  "Record Artifact",
+  "Regimen",
+  "Regimen Class",
+  "Regimen type",
+  "Relationship",
+  "Respiratory Disease",
+  "Response Scale",
+  "Revenue Code",
+  "Route",
+  "SMQ",
+  "SOC",
+  "SPL",
+  "SUS",
+  "Skin Disease",
+  "Social Context",
+  "Soft Tissue Disease",
+  "Special Code",
+  "Special Concept",
+  "Specialty",
+  "Specimen",
+  "Specimen Type",
+  "Sponsor",
+  "Staging / Scales",
+  "Staging/Grading",
+  "Standalone",
+  "Standard Allergenic",
+  "Standard Unit",
+  "State",
+  "Structural Variant",
+  "Substance",
+  "Summary",
+  "Suppl Concept",
+  "Supplement",
+  "Supplier",
+  "Survey",
+  "Symptom",
+  "Symptom Scale",
+  "Symptom/Finding",
+  "Table",
+  "Test",
+  "Therap Subgroup",
+  "Therapeutic Class",
+  "Time Scale",
+  "Topic",
+  "Topography",
+  "Trade Product",
+  "Trade Product Pack",
+  "Trade Product Unit",
+  "Treatment",
+  "Typ bill 3 digits",
+  "Type Concept",
+  "UB04 Point of Origin",
+  "UB04 Pri Typ of Adm",
+  "UB04 Pt dis status",
+  "US Census Division",
+  "US Census Region",
+  "Undefined",
+  "Unit",
+  "Units of Measure",
+  "VA Class",
+  "VA Product",
+  "VMP",
+  "VMPP",
+  "VTM",
+  "Vaccine",
+  "Vaccine Group",
+  "Value",
+  "Variable",
+  "Variant",
+  "Visit",
+  "Visit Type",
+  "Vital Source",
+  "Vocabulary",
+  "Workflow"
+ ],
+ "domain_ids": [
+  "Condition",
+  "Condition Status",
+  "Condition/Device",
+  "Condition/Drug",
+  "Condition/Meas",
+  "Condition/Obs",
+  "Condition/Procedure",
+  "Cost",
+  "Currency",
+  "Device",
+  "Device/Drug",
+  "Device/Obs",
+  "Device/Procedure",
+  "Drug",
+  "Drug/Measurement",
+  "Drug/Obs",
+  "Drug/Procedure",
+  "Episode",
+  "Ethnicity",
+  "Gender",
+  "Geography",
+  "Language",
+  "Meas Value",
+  "Meas Value Operator",
+  "Meas/Procedure",
+  "Measurement",
+  "Measurement/Obs",
+  "Metadata",
+  "Modifier",
+  "Note",
+  "Obs/Procedure",
+  "Observation",
+  "Payer",
+  "Place of Service",
+  "Plan",
+  "Plan Stop Reason",
+  "Procedure",
+  "Provider",
+  "Race",
+  "Regimen",
+  "Relationship",
+  "Revenue Code",
+  "Route",
+  "Spec Anatomic Site",
+  "Spec Disease Status",
+  "Specimen",
+  "Sponsor",
+  "Type Concept",
+  "Unit",
+  "Visit"
+ ],
+ "relationships": {
+  "AB-drug cjgt of": {
+   "relationship_id": "AB-drug cjgt of",
+   "reverse_relationship_id": "Has AB-drug cjgt",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "AMP of": {
+   "relationship_id": "AMP of",
+   "reverse_relationship_id": "Has AMP",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "AMP restr ind of": {
+   "relationship_id": "AMP restr ind of",
+   "reverse_relationship_id": "Has AMP restr ind",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ARP of": {
+   "relationship_id": "ARP of",
+   "reverse_relationship_id": "Has ARP",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ATC - RxNorm": {
+   "relationship_id": "ATC - RxNorm",
+   "reverse_relationship_id": "RxNorm - ATC",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ATC - RxNorm name": {
+   "relationship_id": "ATC - RxNorm name",
+   "reverse_relationship_id": "RxNorm - ATC name",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ATC - RxNorm pr lat": {
+   "relationship_id": "ATC - RxNorm pr lat",
+   "reverse_relationship_id": "RxNorm - ATC pr lat",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ATC - RxNorm pr up": {
+   "relationship_id": "ATC - RxNorm pr up",
+   "reverse_relationship_id": "RxNorm - ATC pr up",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ATC - RxNorm sec lat": {
+   "relationship_id": "ATC - RxNorm sec lat",
+   "reverse_relationship_id": "RxNorm - ATC sec lat",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ATC - RxNorm sec up": {
+   "relationship_id": "ATC - RxNorm sec up",
+   "reverse_relationship_id": "RxNorm - ATC sec up",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ATC - SNOMED eq": {
+   "relationship_id": "ATC - SNOMED eq",
+   "reverse_relationship_id": "SNOMED - ATC eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ATC to NDFRT eq": {
+   "relationship_id": "ATC to NDFRT eq",
+   "reverse_relationship_id": "NDFRT to ATC eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ATC to VA Class eq": {
+   "relationship_id": "ATC to VA Class eq",
+   "reverse_relationship_id": "VA Class to ATC eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Absorbability of": {
+   "relationship_id": "Absorbability of",
+   "reverse_relationship_id": "Has absorbability",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Acc device used by": {
+   "relationship_id": "Acc device used by",
+   "reverse_relationship_id": "Using acc device",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Accepted use of": {
+   "relationship_id": "Accepted use of",
+   "reverse_relationship_id": "Has accepted use",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Access of": {
+   "relationship_id": "Access of",
+   "reverse_relationship_id": "Has access",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Active ing of": {
+   "relationship_id": "Active ing of",
+   "reverse_relationship_id": "Has active ing",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Add monitor ind of": {
+   "relationship_id": "Add monitor ind of",
+   "reverse_relationship_id": "Has add monitor ind",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Admin method of": {
+   "relationship_id": "Admin method of",
+   "reverse_relationship_id": "Has admin method",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Affected by process": {
+   "relationship_id": "Affected by process",
+   "reverse_relationship_id": "Process acts on",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "After": {
+   "relationship_id": "After",
+   "reverse_relationship_id": "Before",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Answer of": {
+   "relationship_id": "Answer of",
+   "reverse_relationship_id": "Has Answer",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Answer of (PPI)": {
+   "relationship_id": "Answer of (PPI)",
+   "reverse_relationship_id": "Has answer (PPI)",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Anticoag Rx of": {
+   "relationship_id": "Anticoag Rx of",
+   "reverse_relationship_id": "Has anticoag Rx",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Anticoag tx of": {
+   "relationship_id": "Anticoag tx of",
+   "reverse_relationship_id": "Has anticoag tx",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Antineoplastic of": {
+   "relationship_id": "Antineoplastic of",
+   "reverse_relationship_id": "Has antineoplastic",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Approach of": {
+   "relationship_id": "Approach of",
+   "reverse_relationship_id": "Has approach",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Asso finding of": {
+   "relationship_id": "Asso finding of",
+   "reverse_relationship_id": "Has asso finding",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Asso morph of": {
+   "relationship_id": "Asso morph of",
+   "reverse_relationship_id": "Has asso morph",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Asso proc of": {
+   "relationship_id": "Asso proc of",
+   "reverse_relationship_id": "Has asso proc",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Asso visit of": {
+   "relationship_id": "Asso visit of",
+   "reverse_relationship_id": "Has asso visit",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Asso with finding": {
+   "relationship_id": "Asso with finding",
+   "reverse_relationship_id": "Finding asso with",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Available as box": {
+   "relationship_id": "Available as box",
+   "reverse_relationship_id": "Box of",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Basic dose form of": {
+   "relationship_id": "Basic dose form of",
+   "reverse_relationship_id": "Has basic dose form",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Basis str subst of": {
+   "relationship_id": "Basis str subst of",
+   "reverse_relationship_id": "Has basis str subst",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Before": {
+   "relationship_id": "Before",
+   "reverse_relationship_id": "After",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Biosimilar of": {
+   "relationship_id": "Biosimilar of",
+   "reverse_relationship_id": "Has biosimilar",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Box of": {
+   "relationship_id": "Box of",
+   "reverse_relationship_id": "Available as box",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Brand name of": {
+   "relationship_id": "Brand name of",
+   "reverse_relationship_id": "Has brand name",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "CAP parent item of": {
+   "relationship_id": "CAP parent item of",
+   "reverse_relationship_id": "Has CAP parent item",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CAP protocol of": {
+   "relationship_id": "CAP protocol of",
+   "reverse_relationship_id": "Has CAP protocol",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CAP value of": {
+   "relationship_id": "CAP value of",
+   "reverse_relationship_id": "Has CAP value",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CAP-Nebraska cat": {
+   "relationship_id": "CAP-Nebraska cat",
+   "reverse_relationship_id": "Nebraska-CAP cat",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CAP-Nebraska eq": {
+   "relationship_id": "CAP-Nebraska eq",
+   "reverse_relationship_id": "Nebraska-CAP eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CD category of": {
+   "relationship_id": "CD category of",
+   "reverse_relationship_id": "Has CD category",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CI MoA of": {
+   "relationship_id": "CI MoA of",
+   "reverse_relationship_id": "Has CI MoA",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "CI by": {
+   "relationship_id": "CI by",
+   "reverse_relationship_id": "CI to",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "CI chem class of": {
+   "relationship_id": "CI chem class of",
+   "reverse_relationship_id": "Has CI chem class",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "CI physiol effect by": {
+   "relationship_id": "CI physiol effect by",
+   "reverse_relationship_id": "Has CI physio effect",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "CI to": {
+   "relationship_id": "CI to",
+   "reverse_relationship_id": "CI by",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "CMS Specialty - NUCC": {
+   "relationship_id": "CMS Specialty - NUCC",
+   "reverse_relationship_id": "NUCC - CMS Specialty",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "CPT4 - CVX eq": {
+   "relationship_id": "CPT4 - CVX eq",
+   "reverse_relationship_id": "CVX - CPT4 eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CPT4 - LOINC eq": {
+   "relationship_id": "CPT4 - LOINC eq",
+   "reverse_relationship_id": "LOINC - CPT4 eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CPT4 - SNOMED cat": {
+   "relationship_id": "CPT4 - SNOMED cat",
+   "reverse_relationship_id": "SNOMED cat - CPT4",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "CPT4 - SNOMED eq": {
+   "relationship_id": "CPT4 - SNOMED eq",
+   "reverse_relationship_id": "SNOMED - CPT4 eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CVX - CPT4 eq": {
+   "relationship_id": "CVX - CPT4 eq",
+   "reverse_relationship_id": "CPT4 - CVX eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "CVX - RxNorm": {
+   "relationship_id": "CVX - RxNorm",
+   "reverse_relationship_id": "RxNorm - CVX",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Category in Chapter": {
+   "relationship_id": "Category in Chapter",
+   "reverse_relationship_id": "Chapter has Category",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Category of": {
+   "relationship_id": "Category of",
+   "reverse_relationship_id": "Has Category",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Causative agent of": {
+   "relationship_id": "Causative agent of",
+   "reverse_relationship_id": "Has causative agent",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Caused by": {
+   "relationship_id": "Caused by",
+   "reverse_relationship_id": "Causes",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Causes": {
+   "relationship_id": "Causes",
+   "reverse_relationship_id": "Caused by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Chapter has Category": {
+   "relationship_id": "Chapter has Category",
+   "reverse_relationship_id": "Category in Chapter",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Chapter to ICDO": {
+   "relationship_id": "Chapter to ICDO",
+   "reverse_relationship_id": "ICDO to Chapter",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Characterizes": {
+   "relationship_id": "Characterizes",
+   "reverse_relationship_id": "Is characterized by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Chem structure of": {
+   "relationship_id": "Chem structure of",
+   "reverse_relationship_id": "Has chem structure",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Chem to Prep eq": {
+   "relationship_id": "Chem to Prep eq",
+   "reverse_relationship_id": "Prep to Chem eq",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Clinical course of": {
+   "relationship_id": "Clinical course of",
+   "reverse_relationship_id": "Has clinical course",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Coating material of": {
+   "relationship_id": "Coating material of",
+   "reverse_relationship_id": "Has coating material",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Combi prod ind of": {
+   "relationship_id": "Combi prod ind of",
+   "reverse_relationship_id": "Has combi prod ind",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Comp material of": {
+   "relationship_id": "Comp material of",
+   "reverse_relationship_id": "Has comp material",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Component of": {
+   "relationship_id": "Component of",
+   "reverse_relationship_id": "Has component",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Conc denom unit of": {
+   "relationship_id": "Conc denom unit of",
+   "reverse_relationship_id": "Has conc denom unit",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Conc denom val of": {
+   "relationship_id": "Conc denom val of",
+   "reverse_relationship_id": "Has conc denom val",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Conc num unit of": {
+   "relationship_id": "Conc num unit of",
+   "reverse_relationship_id": "Has conc num unit",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Conc num val of": {
+   "relationship_id": "Conc num val of",
+   "reverse_relationship_id": "Has conc num val",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept alt_to from": {
+   "relationship_id": "Concept alt_to from",
+   "reverse_relationship_id": "Concept alt_to to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept alt_to to": {
+   "relationship_id": "Concept alt_to to",
+   "reverse_relationship_id": "Concept alt_to from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept poss_eq from": {
+   "relationship_id": "Concept poss_eq from",
+   "reverse_relationship_id": "Concept poss_eq to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept poss_eq to": {
+   "relationship_id": "Concept poss_eq to",
+   "reverse_relationship_id": "Concept poss_eq from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept replaced by": {
+   "relationship_id": "Concept replaced by",
+   "reverse_relationship_id": "Concept replaces",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept replaces": {
+   "relationship_id": "Concept replaces",
+   "reverse_relationship_id": "Concept replaced by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept same_as from": {
+   "relationship_id": "Concept same_as from",
+   "reverse_relationship_id": "Concept same_as to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept same_as to": {
+   "relationship_id": "Concept same_as to",
+   "reverse_relationship_id": "Concept same_as from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept was_a from": {
+   "relationship_id": "Concept was_a from",
+   "reverse_relationship_id": "Concept was_a to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Concept was_a to": {
+   "relationship_id": "Concept was_a to",
+   "reverse_relationship_id": "Concept was_a from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Consists of": {
+   "relationship_id": "Consists of",
+   "reverse_relationship_id": "Constitutes",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Constitutes": {
+   "relationship_id": "Constitutes",
+   "reverse_relationship_id": "Consists of",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Contained in": {
+   "relationship_id": "Contained in",
+   "reverse_relationship_id": "Contains",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Contained in panel": {
+   "relationship_id": "Contained in panel",
+   "reverse_relationship_id": "Panel contains",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Contained in version": {
+   "relationship_id": "Contained in version",
+   "reverse_relationship_id": "Version contains",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Contains": {
+   "relationship_id": "Contains",
+   "reverse_relationship_id": "Contained in",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Context of": {
+   "relationship_id": "Context of",
+   "reverse_relationship_id": "Has context",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Count of act ing in": {
+   "relationship_id": "Count of act ing in",
+   "reverse_relationship_id": "Has count of act ing",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Count of ing of": {
+   "relationship_id": "Count of ing of",
+   "reverse_relationship_id": "Has count of ing",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Curr adult indic for": {
+   "relationship_id": "Curr adult indic for",
+   "reverse_relationship_id": "Is curr in adult",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Curr ped indic for": {
+   "relationship_id": "Curr ped indic for",
+   "reverse_relationship_id": "Is curr in ped",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Current treated by": {
+   "relationship_id": "Current treated by",
+   "reverse_relationship_id": "Is current in",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Cytotox chemo RX of": {
+   "relationship_id": "Cytotox chemo RX of",
+   "reverse_relationship_id": "Has cytotox chemo Rx",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Cytotoxic chemo of": {
+   "relationship_id": "Cytotoxic chemo of",
+   "reverse_relationship_id": "Has cytotoxic chemo",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "DOI - RxNorm": {
+   "relationship_id": "DOI - RxNorm",
+   "reverse_relationship_id": "RxNorm - DOI",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "DRG - MDC cat": {
+   "relationship_id": "DRG - MDC cat",
+   "reverse_relationship_id": "MDC cat - DRG",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "DRG - MS-DRG eq": {
+   "relationship_id": "DRG - MS-DRG eq",
+   "reverse_relationship_id": "MS-DRG - DRG eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Date of variable": {
+   "relationship_id": "Date of variable",
+   "reverse_relationship_id": "Variable has date",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Denom value of": {
+   "relationship_id": "Denom value of",
+   "reverse_relationship_id": "Has denomin value",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Denominator unit of": {
+   "relationship_id": "Denominator unit of",
+   "reverse_relationship_id": "Has denominator unit",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Dev intended site of": {
+   "relationship_id": "Dev intended site of",
+   "reverse_relationship_id": "Has dev intend site",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Device used by": {
+   "relationship_id": "Device used by",
+   "reverse_relationship_id": "Using device",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Diagnosed through": {
+   "relationship_id": "Diagnosed through",
+   "reverse_relationship_id": "May diagnose",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Dir device of": {
+   "relationship_id": "Dir device of",
+   "reverse_relationship_id": "Has dir device",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Dir morph of": {
+   "relationship_id": "Dir morph of",
+   "reverse_relationship_id": "Has dir morph",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Dir proc site of": {
+   "relationship_id": "Dir proc site of",
+   "reverse_relationship_id": "Has dir proc site",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Dir subst of": {
+   "relationship_id": "Dir subst of",
+   "reverse_relationship_id": "Has dir subst",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Direct site of": {
+   "relationship_id": "Direct site of",
+   "reverse_relationship_id": "Has direct site",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Direction of": {
+   "relationship_id": "Direction of",
+   "reverse_relationship_id": "Has Direction",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Disc indicator of": {
+   "relationship_id": "Disc indicator of",
+   "reverse_relationship_id": "Has disc indicator",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Disp dose form of": {
+   "relationship_id": "Disp dose form of",
+   "reverse_relationship_id": "Has disp dose form",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Disposition of": {
+   "relationship_id": "Disposition of",
+   "reverse_relationship_id": "Has disposition",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Domain subsumes": {
+   "relationship_id": "Domain subsumes",
+   "reverse_relationship_id": "Is domain",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Dose form group of": {
+   "relationship_id": "Dose form group of",
+   "reverse_relationship_id": "Has dose form group",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Dose form of": {
+   "relationship_id": "Dose form of",
+   "reverse_relationship_id": "Has dose form",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Dose form unit of": {
+   "relationship_id": "Dose form unit of",
+   "reverse_relationship_id": "Has dose form unit",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Drug class of drug": {
+   "relationship_id": "Drug class of drug",
+   "reverse_relationship_id": "Drug has drug class",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Drug has drug class": {
+   "relationship_id": "Drug has drug class",
+   "reverse_relationship_id": "Drug class of drug",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Drug-drug inter for": {
+   "relationship_id": "Drug-drug inter for",
+   "reverse_relationship_id": "Has drug-drug inter",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Due to of": {
+   "relationship_id": "Due to of",
+   "reverse_relationship_id": "Has due to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "During": {
+   "relationship_id": "During",
+   "reverse_relationship_id": "Has complication",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "EMA indication of": {
+   "relationship_id": "EMA indication of",
+   "reverse_relationship_id": "Has EMA indication",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ETC - RxNorm": {
+   "relationship_id": "ETC - RxNorm",
+   "reverse_relationship_id": "RxNorm - ETC",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "ETC - RxNorm name": {
+   "relationship_id": "ETC - RxNorm name",
+   "reverse_relationship_id": "RxNorm - ETC name",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "End date of": {
+   "relationship_id": "End date of",
+   "reverse_relationship_id": "Has end date",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Endocrine tx of": {
+   "relationship_id": "Endocrine tx of",
+   "reverse_relationship_id": "Has endocrine tx",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Energy used by": {
+   "relationship_id": "Energy used by",
+   "reverse_relationship_id": "Using energy",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Episodicity of": {
+   "relationship_id": "Episodicity of",
+   "reverse_relationship_id": "Has episodicity",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Etiology of": {
+   "relationship_id": "Etiology of",
+   "reverse_relationship_id": "Has etiology",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Excipient of": {
+   "relationship_id": "Excipient of",
+   "reverse_relationship_id": "Has excipient",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Excluded in map from": {
+   "relationship_id": "Excluded in map from",
+   "reverse_relationship_id": "Map excludes child",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Extent of": {
+   "relationship_id": "Extent of",
+   "reverse_relationship_id": "Has extent",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "FDA indication of": {
+   "relationship_id": "FDA indication of",
+   "reverse_relationship_id": "Has FDA indication",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "FDA labeling of": {
+   "relationship_id": "FDA labeling of",
+   "reverse_relationship_id": "Has FDA labeling",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "FDB Ind - ICD9CM": {
+   "relationship_id": "FDB Ind - ICD9CM",
+   "reverse_relationship_id": "ICD9CM - FDB Ind",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Filling of": {
+   "relationship_id": "Filling of",
+   "reverse_relationship_id": "Has filling",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Finding asso with": {
+   "relationship_id": "Finding asso with",
+   "reverse_relationship_id": "Asso with finding",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Finding context of": {
+   "relationship_id": "Finding context of",
+   "reverse_relationship_id": "Has finding context",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Finding inform of": {
+   "relationship_id": "Finding inform of",
+   "reverse_relationship_id": "Using finding inform",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Finding method of": {
+   "relationship_id": "Finding method of",
+   "reverse_relationship_id": "Using finding method",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Finding site of": {
+   "relationship_id": "Finding site of",
+   "reverse_relationship_id": "Has finding site",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Flavor of": {
+   "relationship_id": "Flavor of",
+   "reverse_relationship_id": "Has flavor",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Focus of": {
+   "relationship_id": "Focus of",
+   "reverse_relationship_id": "Has focus",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Followed by": {
+   "relationship_id": "Followed by",
+   "reverse_relationship_id": "Follows",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Follows": {
+   "relationship_id": "Follows",
+   "reverse_relationship_id": "Followed by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Form continuity of": {
+   "relationship_id": "Form continuity of",
+   "reverse_relationship_id": "Has form continuity",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Form of": {
+   "relationship_id": "Form of",
+   "reverse_relationship_id": "Has form",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Free indicator of": {
+   "relationship_id": "Free indicator of",
+   "reverse_relationship_id": "Has free indicator",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Freq Code - Typ bill": {
+   "relationship_id": "Freq Code - Typ bill",
+   "reverse_relationship_id": "Typ bill - Freq Code",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Growth factor Rx of": {
+   "relationship_id": "Growth factor Rx of",
+   "reverse_relationship_id": "Has growth factor Rx",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Growth factor of": {
+   "relationship_id": "Growth factor of",
+   "reverse_relationship_id": "Has growth factor",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "HC indication of": {
+   "relationship_id": "HC indication of",
+   "reverse_relationship_id": "Has HC indication",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "HCPCS - SNOMED meas": {
+   "relationship_id": "HCPCS - SNOMED meas",
+   "reverse_relationship_id": "SNOMED meas - HCPCS",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "HCPCS - SNOMED proc": {
+   "relationship_id": "HCPCS - SNOMED proc",
+   "reverse_relationship_id": "SNOMED proc - HCPCS",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "HOI - MedDRA": {
+   "relationship_id": "HOI - MedDRA",
+   "reverse_relationship_id": "MedDRA - HOI",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "HOI - SNOMED": {
+   "relationship_id": "HOI - SNOMED",
+   "reverse_relationship_id": "SNOMED - HOI",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Had accepted for": {
+   "relationship_id": "Had accepted for",
+   "reverse_relationship_id": "Had accepted use",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Had accepted use": {
+   "relationship_id": "Had accepted use",
+   "reverse_relationship_id": "Had accepted for",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has AB-drug cjgt": {
+   "relationship_id": "Has AB-drug cjgt",
+   "reverse_relationship_id": "AB-drug cjgt of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has AB-drug cjgt Rx": {
+   "relationship_id": "Has AB-drug cjgt Rx",
+   "reverse_relationship_id": "Rx AB-drug cjgt of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has AMP": {
+   "relationship_id": "Has AMP",
+   "reverse_relationship_id": "AMP of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has AMP restr ind": {
+   "relationship_id": "Has AMP restr ind",
+   "reverse_relationship_id": "AMP restr ind of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has ARP": {
+   "relationship_id": "Has ARP",
+   "reverse_relationship_id": "ARP of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has Answer": {
+   "relationship_id": "Has Answer",
+   "reverse_relationship_id": "Answer of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has CAP parent item": {
+   "relationship_id": "Has CAP parent item",
+   "reverse_relationship_id": "CAP parent item of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has CAP protocol": {
+   "relationship_id": "Has CAP protocol",
+   "reverse_relationship_id": "CAP protocol of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has CAP value": {
+   "relationship_id": "Has CAP value",
+   "reverse_relationship_id": "CAP value of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has CD category": {
+   "relationship_id": "Has CD category",
+   "reverse_relationship_id": "CD category of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has CI": {
+   "relationship_id": "Has CI",
+   "reverse_relationship_id": "Is CI of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has CI MoA": {
+   "relationship_id": "Has CI MoA",
+   "reverse_relationship_id": "CI MoA of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has CI chem class": {
+   "relationship_id": "Has CI chem class",
+   "reverse_relationship_id": "CI chem class of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has CI physio effect": {
+   "relationship_id": "Has CI physio effect",
+   "reverse_relationship_id": "CI physiol effect by",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has Category": {
+   "relationship_id": "Has Category",
+   "reverse_relationship_id": "Category of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has Direction": {
+   "relationship_id": "Has Direction",
+   "reverse_relationship_id": "Direction of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has EMA indication": {
+   "relationship_id": "Has EMA indication",
+   "reverse_relationship_id": "EMA indication of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has FDA indication": {
+   "relationship_id": "Has FDA indication",
+   "reverse_relationship_id": "FDA indication of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has FDA labeling": {
+   "relationship_id": "Has FDA labeling",
+   "reverse_relationship_id": "FDA labeling of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has FDA-appr ind": {
+   "relationship_id": "Has FDA-appr ind",
+   "reverse_relationship_id": "Is FDA-appr ind of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has HC indication": {
+   "relationship_id": "Has HC indication",
+   "reverse_relationship_id": "HC indication of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has Histology ICDO": {
+   "relationship_id": "Has Histology ICDO",
+   "reverse_relationship_id": "Histology of ICDO",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has Issue": {
+   "relationship_id": "Has Issue",
+   "reverse_relationship_id": "Issue of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has MoA": {
+   "relationship_id": "Has MoA",
+   "reverse_relationship_id": "MoA of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has Module": {
+   "relationship_id": "Has Module",
+   "reverse_relationship_id": "Module of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has NMPA indication": {
+   "relationship_id": "Has NMPA indication",
+   "reverse_relationship_id": "NMPA indication of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has PDC Rx": {
+   "relationship_id": "Has PDC Rx",
+   "reverse_relationship_id": "Rx PDC of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has PK": {
+   "relationship_id": "Has PK",
+   "reverse_relationship_id": "PK of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has PMDA indication": {
+   "relationship_id": "Has PMDA indication",
+   "reverse_relationship_id": "PMDA indication of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has PPI parent code": {
+   "relationship_id": "Has PPI parent code",
+   "reverse_relationship_id": "PPI parent code of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has Scale": {
+   "relationship_id": "Has Scale",
+   "reverse_relationship_id": "Scale of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has Topic": {
+   "relationship_id": "Has Topic",
+   "reverse_relationship_id": "Topic of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has Topography ICDO": {
+   "relationship_id": "Has Topography ICDO",
+   "reverse_relationship_id": "Topography of ICDO",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has VMP": {
+   "relationship_id": "Has VMP",
+   "reverse_relationship_id": "VMP of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has VRP": {
+   "relationship_id": "Has VRP",
+   "reverse_relationship_id": "VRP of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has Value": {
+   "relationship_id": "Has Value",
+   "reverse_relationship_id": "Value of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has absorbability": {
+   "relationship_id": "Has absorbability",
+   "reverse_relationship_id": "Absorbability of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has accepted use": {
+   "relationship_id": "Has accepted use",
+   "reverse_relationship_id": "Accepted use of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has access": {
+   "relationship_id": "Has access",
+   "reverse_relationship_id": "Access of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has active ing": {
+   "relationship_id": "Has active ing",
+   "reverse_relationship_id": "Active ing of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has add monitor ind": {
+   "relationship_id": "Has add monitor ind",
+   "reverse_relationship_id": "Add monitor ind of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has admin method": {
+   "relationship_id": "Has admin method",
+   "reverse_relationship_id": "Admin method of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has answer (PPI)": {
+   "relationship_id": "Has answer (PPI)",
+   "reverse_relationship_id": "Answer of (PPI)",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has anticoag Rx": {
+   "relationship_id": "Has anticoag Rx",
+   "reverse_relationship_id": "Anticoag Rx of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has anticoag tx": {
+   "relationship_id": "Has anticoag tx",
+   "reverse_relationship_id": "Anticoag tx of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has antineopl Rx": {
+   "relationship_id": "Has antineopl Rx",
+   "reverse_relationship_id": "Rx antineopl of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has antineoplastic": {
+   "relationship_id": "Has antineoplastic",
+   "reverse_relationship_id": "Antineoplastic of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has approach": {
+   "relationship_id": "Has approach",
+   "reverse_relationship_id": "Approach of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has asso finding": {
+   "relationship_id": "Has asso finding",
+   "reverse_relationship_id": "Asso finding of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has asso morph": {
+   "relationship_id": "Has asso morph",
+   "reverse_relationship_id": "Asso morph of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has asso proc": {
+   "relationship_id": "Has asso proc",
+   "reverse_relationship_id": "Asso proc of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has asso visit": {
+   "relationship_id": "Has asso visit",
+   "reverse_relationship_id": "Asso visit of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has basic dose form": {
+   "relationship_id": "Has basic dose form",
+   "reverse_relationship_id": "Basic dose form of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has basis str subst": {
+   "relationship_id": "Has basis str subst",
+   "reverse_relationship_id": "Basis str subst of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has biosimilar": {
+   "relationship_id": "Has biosimilar",
+   "reverse_relationship_id": "Biosimilar of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has brand name": {
+   "relationship_id": "Has brand name",
+   "reverse_relationship_id": "Brand name of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has causative agent": {
+   "relationship_id": "Has causative agent",
+   "reverse_relationship_id": "Causative agent of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has chem structure": {
+   "relationship_id": "Has chem structure",
+   "reverse_relationship_id": "Chem structure of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has clinical course": {
+   "relationship_id": "Has clinical course",
+   "reverse_relationship_id": "Clinical course of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has coating material": {
+   "relationship_id": "Has coating material",
+   "reverse_relationship_id": "Coating material of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has combi prod ind": {
+   "relationship_id": "Has combi prod ind",
+   "reverse_relationship_id": "Combi prod ind of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has comp material": {
+   "relationship_id": "Has comp material",
+   "reverse_relationship_id": "Comp material of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has complication": {
+   "relationship_id": "Has complication",
+   "reverse_relationship_id": "During",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has component": {
+   "relationship_id": "Has component",
+   "reverse_relationship_id": "Component of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has conc denom unit": {
+   "relationship_id": "Has conc denom unit",
+   "reverse_relationship_id": "Conc denom unit of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has conc denom val": {
+   "relationship_id": "Has conc denom val",
+   "reverse_relationship_id": "Conc denom val of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has conc num unit": {
+   "relationship_id": "Has conc num unit",
+   "reverse_relationship_id": "Conc num unit of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has conc num val": {
+   "relationship_id": "Has conc num val",
+   "reverse_relationship_id": "Conc num val of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has context": {
+   "relationship_id": "Has context",
+   "reverse_relationship_id": "Context of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has count of act ing": {
+   "relationship_id": "Has count of act ing",
+   "reverse_relationship_id": "Count of act ing in",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has count of ing": {
+   "relationship_id": "Has count of ing",
+   "reverse_relationship_id": "Count of ing of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has cytotox chemo Rx": {
+   "relationship_id": "Has cytotox chemo Rx",
+   "reverse_relationship_id": "Cytotox chemo RX of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has cytotoxic chemo": {
+   "relationship_id": "Has cytotoxic chemo",
+   "reverse_relationship_id": "Cytotoxic chemo of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has denomin value": {
+   "relationship_id": "Has denomin value",
+   "reverse_relationship_id": "Denom value of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has denominator unit": {
+   "relationship_id": "Has denominator unit",
+   "reverse_relationship_id": "Denominator unit of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has dev intend site": {
+   "relationship_id": "Has dev intend site",
+   "reverse_relationship_id": "Dev intended site of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has dir device": {
+   "relationship_id": "Has dir device",
+   "reverse_relationship_id": "Dir device of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has dir morph": {
+   "relationship_id": "Has dir morph",
+   "reverse_relationship_id": "Dir morph of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has dir proc site": {
+   "relationship_id": "Has dir proc site",
+   "reverse_relationship_id": "Dir proc site of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has dir subst": {
+   "relationship_id": "Has dir subst",
+   "reverse_relationship_id": "Dir subst of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has direct site": {
+   "relationship_id": "Has direct site",
+   "reverse_relationship_id": "Direct site of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has disc indicator": {
+   "relationship_id": "Has disc indicator",
+   "reverse_relationship_id": "Disc indicator of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has disp dose form": {
+   "relationship_id": "Has disp dose form",
+   "reverse_relationship_id": "Disp dose form of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has disposition": {
+   "relationship_id": "Has disposition",
+   "reverse_relationship_id": "Disposition of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has dose form": {
+   "relationship_id": "Has dose form",
+   "reverse_relationship_id": "Dose form of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has dose form group": {
+   "relationship_id": "Has dose form group",
+   "reverse_relationship_id": "Dose form group of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has dose form unit": {
+   "relationship_id": "Has dose form unit",
+   "reverse_relationship_id": "Dose form unit of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has drug-drug inter": {
+   "relationship_id": "Has drug-drug inter",
+   "reverse_relationship_id": "Drug-drug inter for",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has due to": {
+   "relationship_id": "Has due to",
+   "reverse_relationship_id": "Due to of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has end date": {
+   "relationship_id": "Has end date",
+   "reverse_relationship_id": "End date of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has endocrine tx": {
+   "relationship_id": "Has endocrine tx",
+   "reverse_relationship_id": "Endocrine tx of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has endocrine tx Rx": {
+   "relationship_id": "Has endocrine tx Rx",
+   "reverse_relationship_id": "Rx endocrine tx of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has episodicity": {
+   "relationship_id": "Has episodicity",
+   "reverse_relationship_id": "Episodicity of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has etiology": {
+   "relationship_id": "Has etiology",
+   "reverse_relationship_id": "Etiology of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has excipient": {
+   "relationship_id": "Has excipient",
+   "reverse_relationship_id": "Excipient of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has extent": {
+   "relationship_id": "Has extent",
+   "reverse_relationship_id": "Extent of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has filling": {
+   "relationship_id": "Has filling",
+   "reverse_relationship_id": "Filling of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has finding context": {
+   "relationship_id": "Has finding context",
+   "reverse_relationship_id": "Finding context of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has finding site": {
+   "relationship_id": "Has finding site",
+   "reverse_relationship_id": "Finding site of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has flavor": {
+   "relationship_id": "Has flavor",
+   "reverse_relationship_id": "Flavor of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has focus": {
+   "relationship_id": "Has focus",
+   "reverse_relationship_id": "Focus of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has form": {
+   "relationship_id": "Has form",
+   "reverse_relationship_id": "Form of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has form continuity": {
+   "relationship_id": "Has form continuity",
+   "reverse_relationship_id": "Form continuity of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has free indicator": {
+   "relationship_id": "Has free indicator",
+   "reverse_relationship_id": "Free indicator of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has growth factor": {
+   "relationship_id": "Has growth factor",
+   "reverse_relationship_id": "Growth factor of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has growth factor Rx": {
+   "relationship_id": "Has growth factor Rx",
+   "reverse_relationship_id": "Growth factor Rx of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has immunosuppr Rx": {
+   "relationship_id": "Has immunosuppr Rx",
+   "reverse_relationship_id": "Rx immunosuppr of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has immunosuppressor": {
+   "relationship_id": "Has immunosuppressor",
+   "reverse_relationship_id": "Immunosuppressor of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has immunotherapy": {
+   "relationship_id": "Has immunotherapy",
+   "reverse_relationship_id": "Immunotherapy of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has immunotherapy Rx": {
+   "relationship_id": "Has immunotherapy Rx",
+   "reverse_relationship_id": "Rx immunotherapy of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has incipient": {
+   "relationship_id": "Has incipient",
+   "reverse_relationship_id": "Incipient of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has indir device": {
+   "relationship_id": "Has indir device",
+   "reverse_relationship_id": "Indir device of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has indir morph": {
+   "relationship_id": "Has indir morph",
+   "reverse_relationship_id": "Indir morph of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has indir proc site": {
+   "relationship_id": "Has indir proc site",
+   "reverse_relationship_id": "Indir proc site of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has inferred class": {
+   "relationship_id": "Has inferred class",
+   "reverse_relationship_id": "Inferred class of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has inherent": {
+   "relationship_id": "Has inherent",
+   "reverse_relationship_id": "Inheres in",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has inherent loc": {
+   "relationship_id": "Has inherent loc",
+   "reverse_relationship_id": "Inherent location of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has intended site": {
+   "relationship_id": "Has intended site",
+   "reverse_relationship_id": "Intended site of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has intent": {
+   "relationship_id": "Has intent",
+   "reverse_relationship_id": "Intent of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has interpretation": {
+   "relationship_id": "Has interpretation",
+   "reverse_relationship_id": "Interpretation of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has interprets": {
+   "relationship_id": "Has interprets",
+   "reverse_relationship_id": "Interprets of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has investig use": {
+   "relationship_id": "Has investig use",
+   "reverse_relationship_id": "Investig use for",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has kind": {
+   "relationship_id": "Has kind",
+   "reverse_relationship_id": "Kind of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has laterality": {
+   "relationship_id": "Has laterality",
+   "reverse_relationship_id": "Laterality of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has legal category": {
+   "relationship_id": "Has legal category",
+   "reverse_relationship_id": "Legal category of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has licensed route": {
+   "relationship_id": "Has licensed route",
+   "reverse_relationship_id": "Licensed route of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has life circumstan": {
+   "relationship_id": "Has life circumstan",
+   "reverse_relationship_id": "Life circumstan of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has local therap Rx": {
+   "relationship_id": "Has local therap Rx",
+   "reverse_relationship_id": "Rx local therapy of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has local therapy": {
+   "relationship_id": "Has local therapy",
+   "reverse_relationship_id": "Local therapy of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has manifestation": {
+   "relationship_id": "Has manifestation",
+   "reverse_relationship_id": "Manifestation of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has marketed form": {
+   "relationship_id": "Has marketed form",
+   "reverse_relationship_id": "Marketed form of",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Has meas component": {
+   "relationship_id": "Has meas component",
+   "reverse_relationship_id": "Meas component of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has measurement": {
+   "relationship_id": "Has measurement",
+   "reverse_relationship_id": "Measurement of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has metabolism": {
+   "relationship_id": "Has metabolism",
+   "reverse_relationship_id": "Metabolism of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has metabolites": {
+   "relationship_id": "Has metabolites",
+   "reverse_relationship_id": "Metabolite of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has method": {
+   "relationship_id": "Has method",
+   "reverse_relationship_id": "Method of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has modality": {
+   "relationship_id": "Has modality",
+   "reverse_relationship_id": "Modality of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has modification": {
+   "relationship_id": "Has modification",
+   "reverse_relationship_id": "Modification of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has morphology": {
+   "relationship_id": "Has morphology",
+   "reverse_relationship_id": "Morphology of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has non-avail ind": {
+   "relationship_id": "Has non-avail ind",
+   "reverse_relationship_id": "Non-avail ind of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has numerator unit": {
+   "relationship_id": "Has numerator unit",
+   "reverse_relationship_id": "Numerator unit of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has numerator value": {
+   "relationship_id": "Has numerator value",
+   "reverse_relationship_id": "Numerator value of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has occurrence": {
+   "relationship_id": "Has occurrence",
+   "reverse_relationship_id": "Occurrence of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has off-label ind": {
+   "relationship_id": "Has off-label ind",
+   "reverse_relationship_id": "Is off-label ind of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has ontological form": {
+   "relationship_id": "Has ontological form",
+   "reverse_relationship_id": "Ontological form of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has pack": {
+   "relationship_id": "Has pack",
+   "reverse_relationship_id": "Is pack of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has parent item": {
+   "relationship_id": "Has parent item",
+   "reverse_relationship_id": "Parent item of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has part of": {
+   "relationship_id": "Has part of",
+   "reverse_relationship_id": "Part of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has pathology": {
+   "relationship_id": "Has pathology",
+   "reverse_relationship_id": "Pathology of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has pept-drg cjg Rx": {
+   "relationship_id": "Has pept-drg cjg Rx",
+   "reverse_relationship_id": "Rx pept-drg cjg of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has pept-drug cjgt": {
+   "relationship_id": "Has pept-drug cjgt",
+   "reverse_relationship_id": "Pept-drug cjgt of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has permiss range": {
+   "relationship_id": "Has permiss range",
+   "reverse_relationship_id": "Permiss range of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has pharma prep": {
+   "relationship_id": "Has pharma prep",
+   "reverse_relationship_id": "Pharma prep in",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has physio effect": {
+   "relationship_id": "Has physio effect",
+   "reverse_relationship_id": "Physiol effect by",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has physiol state": {
+   "relationship_id": "Has physiol state",
+   "reverse_relationship_id": "Physiol state of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has prec ingredient": {
+   "relationship_id": "Has prec ingredient",
+   "reverse_relationship_id": "Prec ingredient of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has precise ing": {
+   "relationship_id": "Has precise ing",
+   "reverse_relationship_id": "Precise ing of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has precondition": {
+   "relationship_id": "Has precondition",
+   "reverse_relationship_id": "Precondition of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has precoord pair": {
+   "relationship_id": "Has precoord pair",
+   "reverse_relationship_id": "Precoord pair of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has priority": {
+   "relationship_id": "Has priority",
+   "reverse_relationship_id": "Priority of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has proc context": {
+   "relationship_id": "Has proc context",
+   "reverse_relationship_id": "Proc context of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has proc device": {
+   "relationship_id": "Has proc device",
+   "reverse_relationship_id": "Proc device of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has proc duration": {
+   "relationship_id": "Has proc duration",
+   "reverse_relationship_id": "Proc duration of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has proc morph": {
+   "relationship_id": "Has proc morph",
+   "reverse_relationship_id": "Proc morph of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has proc site": {
+   "relationship_id": "Has proc site",
+   "reverse_relationship_id": "Proc site of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has process output": {
+   "relationship_id": "Has process output",
+   "reverse_relationship_id": "Process output of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has prod character": {
+   "relationship_id": "Has prod character",
+   "reverse_relationship_id": "Prod character of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has product comp": {
+   "relationship_id": "Has product comp",
+   "reverse_relationship_id": "Product comp of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has property": {
+   "relationship_id": "Has property",
+   "reverse_relationship_id": "Property of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has property type": {
+   "relationship_id": "Has property type",
+   "reverse_relationship_id": "Property type of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has quantified form": {
+   "relationship_id": "Has quantified form",
+   "reverse_relationship_id": "Quantified form of",
+   "is_hierarchical": false,
+   "defines_ancestry": true
+  },
+  "Has question source": {
+   "relationship_id": "Has question source",
+   "reverse_relationship_id": "Question source of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has radiocjgt Rx": {
+   "relationship_id": "Has radiocjgt Rx",
+   "reverse_relationship_id": "Rx radiocjgt of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has radioconjugate": {
+   "relationship_id": "Has radioconjugate",
+   "reverse_relationship_id": "Radioconjugate of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has radiotherapy": {
+   "relationship_id": "Has radiotherapy",
+   "reverse_relationship_id": "Radiotherapy of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has radiotherapy Rx": {
+   "relationship_id": "Has radiotherapy Rx",
+   "reverse_relationship_id": "Rx radiotherapy of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has recipient cat": {
+   "relationship_id": "Has recipient cat",
+   "reverse_relationship_id": "Recipient cat of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has regimen type": {
+   "relationship_id": "Has regimen type",
+   "reverse_relationship_id": "Regimen type of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Has relat context": {
+   "relationship_id": "Has relat context",
+   "reverse_relationship_id": "Relat context of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has relative part": {
+   "relationship_id": "Has relative part",
+   "reverse_relationship_id": "Relative part of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has release charact": {
+   "relationship_id": "Has release charact",
+   "reverse_relationship_id": "Release charact of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has revision status": {
+   "relationship_id": "Has revision status",
+   "reverse_relationship_id": "Revision status of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has role": {
+   "relationship_id": "Has role",
+   "reverse_relationship_id": "Role of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has route": {
+   "relationship_id": "Has route",
+   "reverse_relationship_id": "Route of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has route of admin": {
+   "relationship_id": "Has route of admin",
+   "reverse_relationship_id": "Route of admin of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has scale type": {
+   "relationship_id": "Has scale type",
+   "reverse_relationship_id": "Scale type of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has setting": {
+   "relationship_id": "Has setting",
+   "reverse_relationship_id": "Setting of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has severity": {
+   "relationship_id": "Has severity",
+   "reverse_relationship_id": "Severity of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has spec active ing": {
+   "relationship_id": "Has spec active ing",
+   "reverse_relationship_id": "Spec active ing of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has specimen": {
+   "relationship_id": "Has specimen",
+   "reverse_relationship_id": "Specimen of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has specimen morph": {
+   "relationship_id": "Has specimen morph",
+   "reverse_relationship_id": "Specimen morph of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has specimen proc": {
+   "relationship_id": "Has specimen proc",
+   "reverse_relationship_id": "Specimen proc of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has specimen source": {
+   "relationship_id": "Has specimen source",
+   "reverse_relationship_id": "Specimen identity of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has specimen subst": {
+   "relationship_id": "Has specimen subst",
+   "reverse_relationship_id": "Specimen subst of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has specimen topo": {
+   "relationship_id": "Has specimen topo",
+   "reverse_relationship_id": "Specimen topo of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has stage": {
+   "relationship_id": "Has stage",
+   "reverse_relationship_id": "Stage of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has standard brand": {
+   "relationship_id": "Has standard brand",
+   "reverse_relationship_id": "Is standard brand of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has standard form": {
+   "relationship_id": "Has standard form",
+   "reverse_relationship_id": "Is standard form of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has standard ing": {
+   "relationship_id": "Has standard ing",
+   "reverse_relationship_id": "Is standard ing of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has start date": {
+   "relationship_id": "Has start date",
+   "reverse_relationship_id": "Start date of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has state of matter": {
+   "relationship_id": "Has state of matter",
+   "reverse_relationship_id": "State of matter of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has status": {
+   "relationship_id": "Has status",
+   "reverse_relationship_id": "Status of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has steroid tx": {
+   "relationship_id": "Has steroid tx",
+   "reverse_relationship_id": "Steroid tx of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has steroid tx Rx": {
+   "relationship_id": "Has steroid tx Rx",
+   "reverse_relationship_id": "Rx steroid tx of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has strength": {
+   "relationship_id": "Has strength",
+   "reverse_relationship_id": "Strength of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has sub-specimen": {
+   "relationship_id": "Has sub-specimen",
+   "reverse_relationship_id": "Sub-specimen of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has subject matter": {
+   "relationship_id": "Has subject matter",
+   "reverse_relationship_id": "Subject matter of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has supplier": {
+   "relationship_id": "Has supplier",
+   "reverse_relationship_id": "Supplier of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has support med Rx": {
+   "relationship_id": "Has support med Rx",
+   "reverse_relationship_id": "Rx support med of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has supportive med": {
+   "relationship_id": "Has supportive med",
+   "reverse_relationship_id": "Supportive med of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has surface char": {
+   "relationship_id": "Has surface char",
+   "reverse_relationship_id": "Surf character of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has surface texture": {
+   "relationship_id": "Has surface texture",
+   "reverse_relationship_id": "Surface texture of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has surgical appr": {
+   "relationship_id": "Has surgical appr",
+   "reverse_relationship_id": "Surgical appr of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has synth regimen": {
+   "relationship_id": "Has synth regimen",
+   "reverse_relationship_id": "Synth regimen of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has system": {
+   "relationship_id": "Has system",
+   "reverse_relationship_id": "System of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has targ population": {
+   "relationship_id": "Has targ population",
+   "reverse_relationship_id": "Targ population of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has targeted therapy": {
+   "relationship_id": "Has targeted therapy",
+   "reverse_relationship_id": "Targeted therapy of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has targeted tx Rx": {
+   "relationship_id": "Has targeted tx Rx",
+   "reverse_relationship_id": "Rx targeted tx of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has technique": {
+   "relationship_id": "Has technique",
+   "reverse_relationship_id": "Technique of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has temp finding": {
+   "relationship_id": "Has temp finding",
+   "reverse_relationship_id": "Temp related to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has temporal context": {
+   "relationship_id": "Has temporal context",
+   "reverse_relationship_id": "Temporal context of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has therap class": {
+   "relationship_id": "Has therap class",
+   "reverse_relationship_id": "Therap class of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has time aspect": {
+   "relationship_id": "Has time aspect",
+   "reverse_relationship_id": "Time aspect of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has trade family grp": {
+   "relationship_id": "Has trade family grp",
+   "reverse_relationship_id": "Trade family grp of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has tradename": {
+   "relationship_id": "Has tradename",
+   "reverse_relationship_id": "Tradename of",
+   "is_hierarchical": false,
+   "defines_ancestry": true
+  },
+  "Has transformation": {
+   "relationship_id": "Has transformation",
+   "reverse_relationship_id": "Transformation of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has type": {
+   "relationship_id": "Has type",
+   "reverse_relationship_id": "Type of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has type of service": {
+   "relationship_id": "Has type of service",
+   "reverse_relationship_id": "Type of service of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has unit": {
+   "relationship_id": "Has unit",
+   "reverse_relationship_id": "Unit of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has unit of admin": {
+   "relationship_id": "Has unit of admin",
+   "reverse_relationship_id": "Unit of admin of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has unit of presen": {
+   "relationship_id": "Has unit of presen",
+   "reverse_relationship_id": "Unit of presen of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has unit of prod use": {
+   "relationship_id": "Has unit of prod use",
+   "reverse_relationship_id": "Unit of prod use of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has vaccine group": {
+   "relationship_id": "Has vaccine group",
+   "reverse_relationship_id": "Vaccine group of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Has variant": {
+   "relationship_id": "Has variant",
+   "reverse_relationship_id": "Variant of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Hist adult indic for": {
+   "relationship_id": "Hist adult indic for",
+   "reverse_relationship_id": "Is hist in adult",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Hist ped indic for": {
+   "relationship_id": "Hist ped indic for",
+   "reverse_relationship_id": "Is hist in ped",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Histology of ICDO": {
+   "relationship_id": "Histology of ICDO",
+   "reverse_relationship_id": "Has Histology ICDO",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Historic treated by": {
+   "relationship_id": "Historic treated by",
+   "reverse_relationship_id": "Is historical in",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICD9CM - FDB Ind": {
+   "relationship_id": "ICD9CM - FDB Ind",
+   "reverse_relationship_id": "FDB Ind - ICD9CM",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICD9CM - MedDRA": {
+   "relationship_id": "ICD9CM - MedDRA",
+   "reverse_relationship_id": "MedDRA - ICD9CM",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICD9P - SNOMED eq": {
+   "relationship_id": "ICD9P - SNOMED eq",
+   "reverse_relationship_id": "SNOMED - ICD9P eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICD9P replaced by": {
+   "relationship_id": "ICD9P replaced by",
+   "reverse_relationship_id": "ICD9P replaces",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICD9P replaces": {
+   "relationship_id": "ICD9P replaces",
+   "reverse_relationship_id": "ICD9P replaced by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICDO - SNOMED": {
+   "relationship_id": "ICDO - SNOMED",
+   "reverse_relationship_id": "SNOMED - ICDO",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICDO br to OncoTree": {
+   "relationship_id": "ICDO br to OncoTree",
+   "reverse_relationship_id": "OncoTree to ICDO br",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICDO to Chapter": {
+   "relationship_id": "ICDO to Chapter",
+   "reverse_relationship_id": "Chapter to ICDO",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICDO to OncoTree eq": {
+   "relationship_id": "ICDO to OncoTree eq",
+   "reverse_relationship_id": "OncoTree to ICDO eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICDO to Proc Schema": {
+   "relationship_id": "ICDO to Proc Schema",
+   "reverse_relationship_id": "Proc Schema to ICDO",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "ICDO to Schema": {
+   "relationship_id": "ICDO to Schema",
+   "reverse_relationship_id": "Schema to ICDO",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Immunosuppressor of": {
+   "relationship_id": "Immunosuppressor of",
+   "reverse_relationship_id": "Has immunosuppressor",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Immunotherapy of": {
+   "relationship_id": "Immunotherapy of",
+   "reverse_relationship_id": "Has immunotherapy",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Incipient of": {
+   "relationship_id": "Incipient of",
+   "reverse_relationship_id": "Has incipient",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Included in map from": {
+   "relationship_id": "Included in map from",
+   "reverse_relationship_id": "Map includes child",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Ind/CI - SNOMED": {
+   "relationship_id": "Ind/CI - SNOMED",
+   "reverse_relationship_id": "SNOMED - ind/CI",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Indir device of": {
+   "relationship_id": "Indir device of",
+   "reverse_relationship_id": "Has indir device",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Indir morph of": {
+   "relationship_id": "Indir morph of",
+   "reverse_relationship_id": "Has indir morph",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Indir proc site of": {
+   "relationship_id": "Indir proc site of",
+   "reverse_relationship_id": "Has indir proc site",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Induced by": {
+   "relationship_id": "Induced by",
+   "reverse_relationship_id": "Induces",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Induces": {
+   "relationship_id": "Induces",
+   "reverse_relationship_id": "Induced by",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Inferred class of": {
+   "relationship_id": "Inferred class of",
+   "reverse_relationship_id": "Has inferred class",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Inherent location of": {
+   "relationship_id": "Inherent location of",
+   "reverse_relationship_id": "Has inherent loc",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Inheres in": {
+   "relationship_id": "Inheres in",
+   "reverse_relationship_id": "Has inherent",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Inhibits effect": {
+   "relationship_id": "Inhibits effect",
+   "reverse_relationship_id": "May be inhibited by",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Intended site of": {
+   "relationship_id": "Intended site of",
+   "reverse_relationship_id": "Has intended site",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Intent of": {
+   "relationship_id": "Intent of",
+   "reverse_relationship_id": "Has intent",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Interpretation of": {
+   "relationship_id": "Interpretation of",
+   "reverse_relationship_id": "Has interpretation",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Interprets of": {
+   "relationship_id": "Interprets of",
+   "reverse_relationship_id": "Has interprets",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Investig use for": {
+   "relationship_id": "Investig use for",
+   "reverse_relationship_id": "Has investig use",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is CI of": {
+   "relationship_id": "Is CI of",
+   "reverse_relationship_id": "Has CI",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is FDA-appr ind of": {
+   "relationship_id": "Is FDA-appr ind of",
+   "reverse_relationship_id": "Has FDA-appr ind",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Is a": {
+   "relationship_id": "Is a",
+   "reverse_relationship_id": "Subsumes",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is characterized by": {
+   "relationship_id": "Is characterized by",
+   "reverse_relationship_id": "Characterizes",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is curr in adult": {
+   "relationship_id": "Is curr in adult",
+   "reverse_relationship_id": "Curr adult indic for",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is curr in ped": {
+   "relationship_id": "Is curr in ped",
+   "reverse_relationship_id": "Curr ped indic for",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is current in": {
+   "relationship_id": "Is current in",
+   "reverse_relationship_id": "Current treated by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is domain": {
+   "relationship_id": "Is domain",
+   "reverse_relationship_id": "Domain subsumes",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Is hist in adult": {
+   "relationship_id": "Is hist in adult",
+   "reverse_relationship_id": "Hist adult indic for",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is hist in ped": {
+   "relationship_id": "Is hist in ped",
+   "reverse_relationship_id": "Hist ped indic for",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is historical in": {
+   "relationship_id": "Is historical in",
+   "reverse_relationship_id": "Historic treated by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is off-label ind of": {
+   "relationship_id": "Is off-label ind of",
+   "reverse_relationship_id": "Has off-label ind",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Is pack of": {
+   "relationship_id": "Is pack of",
+   "reverse_relationship_id": "Has pack",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is standard brand of": {
+   "relationship_id": "Is standard brand of",
+   "reverse_relationship_id": "Has standard brand",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is standard form of": {
+   "relationship_id": "Is standard form of",
+   "reverse_relationship_id": "Has standard form",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is standard ing of": {
+   "relationship_id": "Is standard ing of",
+   "reverse_relationship_id": "Has standard ing",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Is sterile": {
+   "relationship_id": "Is sterile",
+   "reverse_relationship_id": "Is sterile of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is sterile of": {
+   "relationship_id": "Is sterile of",
+   "reverse_relationship_id": "Is sterile",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is transcribed from": {
+   "relationship_id": "Is transcribed from",
+   "reverse_relationship_id": "Transcribes to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Is translated from": {
+   "relationship_id": "Is translated from",
+   "reverse_relationship_id": "Translates to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Issue of": {
+   "relationship_id": "Issue of",
+   "reverse_relationship_id": "Has Issue",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Kind of": {
+   "relationship_id": "Kind of",
+   "reverse_relationship_id": "Has kind",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "LOINC - CPT4 eq": {
+   "relationship_id": "LOINC - CPT4 eq",
+   "reverse_relationship_id": "CPT4 - LOINC eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "LOINC - SNOMED eq": {
+   "relationship_id": "LOINC - SNOMED eq",
+   "reverse_relationship_id": "SNOMED - LOINC eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "LOINC replaced by": {
+   "relationship_id": "LOINC replaced by",
+   "reverse_relationship_id": "LOINC replaces",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "LOINC replaces": {
+   "relationship_id": "LOINC replaces",
+   "reverse_relationship_id": "LOINC replaced by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Laterality of": {
+   "relationship_id": "Laterality of",
+   "reverse_relationship_id": "Has laterality",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Legal category of": {
+   "relationship_id": "Legal category of",
+   "reverse_relationship_id": "Has legal category",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Licensed route of": {
+   "relationship_id": "Licensed route of",
+   "reverse_relationship_id": "Has licensed route",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Life circumstan of": {
+   "relationship_id": "Life circumstan of",
+   "reverse_relationship_id": "Has life circumstan",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Local therapy of": {
+   "relationship_id": "Local therapy of",
+   "reverse_relationship_id": "Has local therapy",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "MDC cat - DRG": {
+   "relationship_id": "MDC cat - DRG",
+   "reverse_relationship_id": "DRG - MDC cat",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "MS-DRG - DRG eq": {
+   "relationship_id": "MS-DRG - DRG eq",
+   "reverse_relationship_id": "DRG - MS-DRG eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Manifestation of": {
+   "relationship_id": "Manifestation of",
+   "reverse_relationship_id": "Has manifestation",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Map excludes child": {
+   "relationship_id": "Map excludes child",
+   "reverse_relationship_id": "Excluded in map from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Map includes child": {
+   "relationship_id": "Map includes child",
+   "reverse_relationship_id": "Included in map from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Mapped from": {
+   "relationship_id": "Mapped from",
+   "reverse_relationship_id": "Maps to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Maps to": {
+   "relationship_id": "Maps to",
+   "reverse_relationship_id": "Mapped from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Maps to number": {
+   "relationship_id": "Maps to number",
+   "reverse_relationship_id": "Number mapped from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Maps to operator": {
+   "relationship_id": "Maps to operator",
+   "reverse_relationship_id": "Operator mapped from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Maps to type": {
+   "relationship_id": "Maps to type",
+   "reverse_relationship_id": "Type mapped from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Maps to unit": {
+   "relationship_id": "Maps to unit",
+   "reverse_relationship_id": "Unit mapped from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Maps to value": {
+   "relationship_id": "Maps to value",
+   "reverse_relationship_id": "Value mapped from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Marketed form of": {
+   "relationship_id": "Marketed form of",
+   "reverse_relationship_id": "Has marketed form",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "May be inhibited by": {
+   "relationship_id": "May be inhibited by",
+   "reverse_relationship_id": "Inhibits effect",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "May be prevented by": {
+   "relationship_id": "May be prevented by",
+   "reverse_relationship_id": "May prevent",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "May be route of": {
+   "relationship_id": "May be route of",
+   "reverse_relationship_id": "May have route",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "May be treated by": {
+   "relationship_id": "May be treated by",
+   "reverse_relationship_id": "May treat",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "May diagnose": {
+   "relationship_id": "May diagnose",
+   "reverse_relationship_id": "Diagnosed through",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "May have route": {
+   "relationship_id": "May have route",
+   "reverse_relationship_id": "May be route of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "May prevent": {
+   "relationship_id": "May prevent",
+   "reverse_relationship_id": "May be prevented by",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "May treat": {
+   "relationship_id": "May treat",
+   "reverse_relationship_id": "May be treated by",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Meas component of": {
+   "relationship_id": "Meas component of",
+   "reverse_relationship_id": "Has meas component",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Measurement of": {
+   "relationship_id": "Measurement of",
+   "reverse_relationship_id": "Has measurement",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "MedDRA - HOI": {
+   "relationship_id": "MedDRA - HOI",
+   "reverse_relationship_id": "HOI - MedDRA",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "MedDRA - ICD9CM": {
+   "relationship_id": "MedDRA - ICD9CM",
+   "reverse_relationship_id": "ICD9CM - MedDRA",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "MedDRA - SMQ": {
+   "relationship_id": "MedDRA - SMQ",
+   "reverse_relationship_id": "SMQ - MedDRA",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "MedDRA - SNOMED eq": {
+   "relationship_id": "MedDRA - SNOMED eq",
+   "reverse_relationship_id": "SNOMED - MedDRA eq",
+   "is_hierarchical": false,
+   "defines_ancestry": true
+  },
+  "Metabolism of": {
+   "relationship_id": "Metabolism of",
+   "reverse_relationship_id": "Has metabolism",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Metabolite of": {
+   "relationship_id": "Metabolite of",
+   "reverse_relationship_id": "Has metabolites",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Method of": {
+   "relationship_id": "Method of",
+   "reverse_relationship_id": "Has method",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "MoA of": {
+   "relationship_id": "MoA of",
+   "reverse_relationship_id": "Has MoA",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Modality of": {
+   "relationship_id": "Modality of",
+   "reverse_relationship_id": "Has modality",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Modification of": {
+   "relationship_id": "Modification of",
+   "reverse_relationship_id": "Has modification",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Module of": {
+   "relationship_id": "Module of",
+   "reverse_relationship_id": "Has Module",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Morphology of": {
+   "relationship_id": "Morphology of",
+   "reverse_relationship_id": "Has morphology",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Multilex has ing": {
+   "relationship_id": "Multilex has ing",
+   "reverse_relationship_id": "Multilex ing of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Multilex ing of": {
+   "relationship_id": "Multilex ing of",
+   "reverse_relationship_id": "Multilex has ing",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "NDFRT - RxNorm eq": {
+   "relationship_id": "NDFRT - RxNorm eq",
+   "reverse_relationship_id": "RxNorm - NDFRT eq",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "NDFRT - RxNorm name": {
+   "relationship_id": "NDFRT - RxNorm name",
+   "reverse_relationship_id": "RxNorm - NDFRT name",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "NDFRT - SNOMED eq": {
+   "relationship_id": "NDFRT - SNOMED eq",
+   "reverse_relationship_id": "SNOMED - NDFRT eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "NDFRT - VAProd": {
+   "relationship_id": "NDFRT - VAProd",
+   "reverse_relationship_id": "VAProd - NDFRT",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "NDFRT dose form of": {
+   "relationship_id": "NDFRT dose form of",
+   "reverse_relationship_id": "NDFRT has dose form",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "NDFRT has dose form": {
+   "relationship_id": "NDFRT has dose form",
+   "reverse_relationship_id": "NDFRT dose form of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "NDFRT has ing": {
+   "relationship_id": "NDFRT has ing",
+   "reverse_relationship_id": "NDFRT ing of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "NDFRT ing of": {
+   "relationship_id": "NDFRT ing of",
+   "reverse_relationship_id": "NDFRT has ing",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "NDFRT to ATC eq": {
+   "relationship_id": "NDFRT to ATC eq",
+   "reverse_relationship_id": "ATC to NDFRT eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "NDFRT to VA Class eq": {
+   "relationship_id": "NDFRT to VA Class eq",
+   "reverse_relationship_id": "VA Class to NDFRT eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "NMPA indication of": {
+   "relationship_id": "NMPA indication of",
+   "reverse_relationship_id": "Has NMPA indication",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "NUCC - CMS Specialty": {
+   "relationship_id": "NUCC - CMS Specialty",
+   "reverse_relationship_id": "CMS Specialty - NUCC",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Nebraska-CAP cat": {
+   "relationship_id": "Nebraska-CAP cat",
+   "reverse_relationship_id": "CAP-Nebraska cat",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Nebraska-CAP eq": {
+   "relationship_id": "Nebraska-CAP eq",
+   "reverse_relationship_id": "CAP-Nebraska eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Non-avail ind of": {
+   "relationship_id": "Non-avail ind of",
+   "reverse_relationship_id": "Has non-avail ind",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Number mapped from": {
+   "relationship_id": "Number mapped from",
+   "reverse_relationship_id": "Maps to number",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Numerator unit of": {
+   "relationship_id": "Numerator unit of",
+   "reverse_relationship_id": "Has numerator unit",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Numerator value of": {
+   "relationship_id": "Numerator value of",
+   "reverse_relationship_id": "Has numerator value",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "OPCS4 - SNOMED": {
+   "relationship_id": "OPCS4 - SNOMED",
+   "reverse_relationship_id": "SNOMED - OPCS4",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Occurrence of": {
+   "relationship_id": "Occurrence of",
+   "reverse_relationship_id": "Has occurrence",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Occurs after": {
+   "relationship_id": "Occurs after",
+   "reverse_relationship_id": "Occurs before",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Occurs before": {
+   "relationship_id": "Occurs before",
+   "reverse_relationship_id": "Occurs after",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "OncoTree to ICDO br": {
+   "relationship_id": "OncoTree to ICDO br",
+   "reverse_relationship_id": "ICDO br to OncoTree",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "OncoTree to ICDO eq": {
+   "relationship_id": "OncoTree to ICDO eq",
+   "reverse_relationship_id": "ICDO to OncoTree eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Ontological form of": {
+   "relationship_id": "Ontological form of",
+   "reverse_relationship_id": "Has ontological form",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Operator mapped from": {
+   "relationship_id": "Operator mapped from",
+   "reverse_relationship_id": "Maps to operator",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "PK of": {
+   "relationship_id": "PK of",
+   "reverse_relationship_id": "Has PK",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "PMDA indication of": {
+   "relationship_id": "PMDA indication of",
+   "reverse_relationship_id": "Has PMDA indication",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "PPI parent code of": {
+   "relationship_id": "PPI parent code of",
+   "reverse_relationship_id": "Has PPI parent code",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Panel contains": {
+   "relationship_id": "Panel contains",
+   "reverse_relationship_id": "Contained in panel",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Paral imprt ind": {
+   "relationship_id": "Paral imprt ind",
+   "reverse_relationship_id": "Paral imprt of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Paral imprt of": {
+   "relationship_id": "Paral imprt of",
+   "reverse_relationship_id": "Paral imprt ind",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Parent item of": {
+   "relationship_id": "Parent item of",
+   "reverse_relationship_id": "Has parent item",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Part of": {
+   "relationship_id": "Part of",
+   "reverse_relationship_id": "Has part of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Pathology of": {
+   "relationship_id": "Pathology of",
+   "reverse_relationship_id": "Has pathology",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Pept-drug cjgt of": {
+   "relationship_id": "Pept-drug cjgt of",
+   "reverse_relationship_id": "Has pept-drug cjgt",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Permiss range of": {
+   "relationship_id": "Permiss range of",
+   "reverse_relationship_id": "Has permiss range",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Pharma prep in": {
+   "relationship_id": "Pharma prep in",
+   "reverse_relationship_id": "Has pharma prep",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Physiol effect by": {
+   "relationship_id": "Physiol effect by",
+   "reverse_relationship_id": "Has physio effect",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Physiol state of": {
+   "relationship_id": "Physiol state of",
+   "reverse_relationship_id": "Has physiol state",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Plays role": {
+   "relationship_id": "Plays role",
+   "reverse_relationship_id": "Role played by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "PoS - Visit cat": {
+   "relationship_id": "PoS - Visit cat",
+   "reverse_relationship_id": "Visit cat - PoS",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Prec ingredient of": {
+   "relationship_id": "Prec ingredient of",
+   "reverse_relationship_id": "Has prec ingredient",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Precise ing of": {
+   "relationship_id": "Precise ing of",
+   "reverse_relationship_id": "Has precise ing",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Precondition of": {
+   "relationship_id": "Precondition of",
+   "reverse_relationship_id": "Has precondition",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Precoord pair of": {
+   "relationship_id": "Precoord pair of",
+   "reverse_relationship_id": "Has precoord pair",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Prep to Chem eq": {
+   "relationship_id": "Prep to Chem eq",
+   "reverse_relationship_id": "Chem to Prep eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Priority of": {
+   "relationship_id": "Priority of",
+   "reverse_relationship_id": "Has priority",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Proc Schema to ICDO": {
+   "relationship_id": "Proc Schema to ICDO",
+   "reverse_relationship_id": "ICDO to Proc Schema",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Proc context of": {
+   "relationship_id": "Proc context of",
+   "reverse_relationship_id": "Has proc context",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Proc device of": {
+   "relationship_id": "Proc device of",
+   "reverse_relationship_id": "Has proc device",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Proc duration of": {
+   "relationship_id": "Proc duration of",
+   "reverse_relationship_id": "Has proc duration",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Proc morph of": {
+   "relationship_id": "Proc morph of",
+   "reverse_relationship_id": "Has proc morph",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Proc site of": {
+   "relationship_id": "Proc site of",
+   "reverse_relationship_id": "Has proc site",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Process acts on": {
+   "relationship_id": "Process acts on",
+   "reverse_relationship_id": "Affected by process",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Process extends from": {
+   "relationship_id": "Process extends from",
+   "reverse_relationship_id": "Process extends to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Process extends to": {
+   "relationship_id": "Process extends to",
+   "reverse_relationship_id": "Process extends from",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Process output of": {
+   "relationship_id": "Process output of",
+   "reverse_relationship_id": "Has process output",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Prod character of": {
+   "relationship_id": "Prod character of",
+   "reverse_relationship_id": "Has prod character",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Product comp of": {
+   "relationship_id": "Product comp of",
+   "reverse_relationship_id": "Has product comp",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Property of": {
+   "relationship_id": "Property of",
+   "reverse_relationship_id": "Has property",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Property type of": {
+   "relationship_id": "Property type of",
+   "reverse_relationship_id": "Has property type",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Quantified form of": {
+   "relationship_id": "Quantified form of",
+   "reverse_relationship_id": "Has quantified form",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Question source of": {
+   "relationship_id": "Question source of",
+   "reverse_relationship_id": "Has question source",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Radioconjugate of": {
+   "relationship_id": "Radioconjugate of",
+   "reverse_relationship_id": "Has radioconjugate",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Radiotherapy of": {
+   "relationship_id": "Radiotherapy of",
+   "reverse_relationship_id": "Has radiotherapy",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Recipient cat of": {
+   "relationship_id": "Recipient cat of",
+   "reverse_relationship_id": "Has recipient cat",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Reformulated in": {
+   "relationship_id": "Reformulated in",
+   "reverse_relationship_id": "Reformulation of",
+   "is_hierarchical": false,
+   "defines_ancestry": true
+  },
+  "Reformulation of": {
+   "relationship_id": "Reformulation of",
+   "reverse_relationship_id": "Reformulated in",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Regimen type of": {
+   "relationship_id": "Regimen type of",
+   "reverse_relationship_id": "Has regimen type",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Regional part of": {
+   "relationship_id": "Regional part of",
+   "reverse_relationship_id": "Whole of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Relat context of": {
+   "relationship_id": "Relat context of",
+   "reverse_relationship_id": "Has relat context",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Relative part of": {
+   "relationship_id": "Relative part of",
+   "reverse_relationship_id": "Has relative part",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Relative to": {
+   "relationship_id": "Relative to",
+   "reverse_relationship_id": "Relative to of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Relative to of": {
+   "relationship_id": "Relative to of",
+   "reverse_relationship_id": "Relative to",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Release charact of": {
+   "relationship_id": "Release charact of",
+   "reverse_relationship_id": "Has release charact",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Revision status of": {
+   "relationship_id": "Revision status of",
+   "reverse_relationship_id": "Has revision status",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Role of": {
+   "relationship_id": "Role of",
+   "reverse_relationship_id": "Has role",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Role played by": {
+   "relationship_id": "Role played by",
+   "reverse_relationship_id": "Plays role",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Route of": {
+   "relationship_id": "Route of",
+   "reverse_relationship_id": "Has route",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Route of admin of": {
+   "relationship_id": "Route of admin of",
+   "reverse_relationship_id": "Has route of admin",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Rx AB-drug cjgt of": {
+   "relationship_id": "Rx AB-drug cjgt of",
+   "reverse_relationship_id": "Has AB-drug cjgt Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Rx PDC of": {
+   "relationship_id": "Rx PDC of",
+   "reverse_relationship_id": "Has PDC Rx",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Rx antineopl of": {
+   "relationship_id": "Rx antineopl of",
+   "reverse_relationship_id": "Has antineopl Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Rx endocrine tx of": {
+   "relationship_id": "Rx endocrine tx of",
+   "reverse_relationship_id": "Has endocrine tx Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Rx immunosuppr of": {
+   "relationship_id": "Rx immunosuppr of",
+   "reverse_relationship_id": "Has immunosuppr Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Rx immunotherapy of": {
+   "relationship_id": "Rx immunotherapy of",
+   "reverse_relationship_id": "Has immunotherapy Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Rx local therapy of": {
+   "relationship_id": "Rx local therapy of",
+   "reverse_relationship_id": "Has local therap Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Rx pept-drg cjg of": {
+   "relationship_id": "Rx pept-drg cjg of",
+   "reverse_relationship_id": "Has pept-drg cjg Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Rx radiocjgt of": {
+   "relationship_id": "Rx radiocjgt of",
+   "reverse_relationship_id": "Has radiocjgt Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Rx radiotherapy of": {
+   "relationship_id": "Rx radiotherapy of",
+   "reverse_relationship_id": "Has radiotherapy Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Rx steroid tx of": {
+   "relationship_id": "Rx steroid tx of",
+   "reverse_relationship_id": "Has steroid tx Rx",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Rx support med of": {
+   "relationship_id": "Rx support med of",
+   "reverse_relationship_id": "Has support med Rx",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Rx targeted tx of": {
+   "relationship_id": "Rx targeted tx of",
+   "reverse_relationship_id": "Has targeted tx Rx",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "RxNorm - ATC": {
+   "relationship_id": "RxNorm - ATC",
+   "reverse_relationship_id": "ATC - RxNorm",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - ATC name": {
+   "relationship_id": "RxNorm - ATC name",
+   "reverse_relationship_id": "ATC - RxNorm name",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - ATC pr lat": {
+   "relationship_id": "RxNorm - ATC pr lat",
+   "reverse_relationship_id": "ATC - RxNorm pr lat",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - ATC pr up": {
+   "relationship_id": "RxNorm - ATC pr up",
+   "reverse_relationship_id": "ATC - RxNorm pr up",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - ATC sec lat": {
+   "relationship_id": "RxNorm - ATC sec lat",
+   "reverse_relationship_id": "ATC - RxNorm sec lat",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - ATC sec up": {
+   "relationship_id": "RxNorm - ATC sec up",
+   "reverse_relationship_id": "ATC - RxNorm sec up",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - CVX": {
+   "relationship_id": "RxNorm - CVX",
+   "reverse_relationship_id": "CVX - RxNorm",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "RxNorm - DOI": {
+   "relationship_id": "RxNorm - DOI",
+   "reverse_relationship_id": "DOI - RxNorm",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "RxNorm - ETC": {
+   "relationship_id": "RxNorm - ETC",
+   "reverse_relationship_id": "ETC - RxNorm",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "RxNorm - ETC name": {
+   "relationship_id": "RxNorm - ETC name",
+   "reverse_relationship_id": "ETC - RxNorm name",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - NDFRT eq": {
+   "relationship_id": "RxNorm - NDFRT eq",
+   "reverse_relationship_id": "NDFRT - RxNorm eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - NDFRT name": {
+   "relationship_id": "RxNorm - NDFRT name",
+   "reverse_relationship_id": "NDFRT - RxNorm name",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - SNOMED eq": {
+   "relationship_id": "RxNorm - SNOMED eq",
+   "reverse_relationship_id": "SNOMED - RxNorm eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - SPL": {
+   "relationship_id": "RxNorm - SPL",
+   "reverse_relationship_id": "SPL - RxNorm",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "RxNorm - Source eq": {
+   "relationship_id": "RxNorm - Source eq",
+   "reverse_relationship_id": "Source - RxNorm eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm - VAProd eq": {
+   "relationship_id": "RxNorm - VAProd eq",
+   "reverse_relationship_id": "VAProd - RxNorm eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm dose form of": {
+   "relationship_id": "RxNorm dose form of",
+   "reverse_relationship_id": "RxNorm has dose form",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "RxNorm has dose form": {
+   "relationship_id": "RxNorm has dose form",
+   "reverse_relationship_id": "RxNorm dose form of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "RxNorm has ing": {
+   "relationship_id": "RxNorm has ing",
+   "reverse_relationship_id": "RxNorm ing of",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "RxNorm ing of": {
+   "relationship_id": "RxNorm ing of",
+   "reverse_relationship_id": "RxNorm has ing",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "RxNorm inverse is a": {
+   "relationship_id": "RxNorm inverse is a",
+   "reverse_relationship_id": "RxNorm is a",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "RxNorm is a": {
+   "relationship_id": "RxNorm is a",
+   "reverse_relationship_id": "RxNorm inverse is a",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "RxNorm replaced by": {
+   "relationship_id": "RxNorm replaced by",
+   "reverse_relationship_id": "RxNorm replaces",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "RxNorm replaces": {
+   "relationship_id": "RxNorm replaces",
+   "reverse_relationship_id": "RxNorm replaced by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SMQ - MedDRA": {
+   "relationship_id": "SMQ - MedDRA",
+   "reverse_relationship_id": "MedDRA - SMQ",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SNOMED - ATC eq": {
+   "relationship_id": "SNOMED - ATC eq",
+   "reverse_relationship_id": "ATC - SNOMED eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SNOMED - CPT4 eq": {
+   "relationship_id": "SNOMED - CPT4 eq",
+   "reverse_relationship_id": "CPT4 - SNOMED eq",
+   "is_hierarchical": false,
+   "defines_ancestry": true
+  },
+  "SNOMED - HOI": {
+   "relationship_id": "SNOMED - HOI",
+   "reverse_relationship_id": "HOI - SNOMED",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "SNOMED - ICD9P eq": {
+   "relationship_id": "SNOMED - ICD9P eq",
+   "reverse_relationship_id": "ICD9P - SNOMED eq",
+   "is_hierarchical": false,
+   "defines_ancestry": true
+  },
+  "SNOMED - ICDO": {
+   "relationship_id": "SNOMED - ICDO",
+   "reverse_relationship_id": "ICDO - SNOMED",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SNOMED - LOINC eq": {
+   "relationship_id": "SNOMED - LOINC eq",
+   "reverse_relationship_id": "LOINC - SNOMED eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SNOMED - MedDRA eq": {
+   "relationship_id": "SNOMED - MedDRA eq",
+   "reverse_relationship_id": "MedDRA - SNOMED eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SNOMED - NDFRT eq": {
+   "relationship_id": "SNOMED - NDFRT eq",
+   "reverse_relationship_id": "NDFRT - SNOMED eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SNOMED - OPCS4": {
+   "relationship_id": "SNOMED - OPCS4",
+   "reverse_relationship_id": "OPCS4 - SNOMED",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "SNOMED - RxNorm eq": {
+   "relationship_id": "SNOMED - RxNorm eq",
+   "reverse_relationship_id": "RxNorm - SNOMED eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SNOMED - VA Class eq": {
+   "relationship_id": "SNOMED - VA Class eq",
+   "reverse_relationship_id": "VA Class - SNOMED eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SNOMED - ind/CI": {
+   "relationship_id": "SNOMED - ind/CI",
+   "reverse_relationship_id": "Ind/CI - SNOMED",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "SNOMED cat - CPT4": {
+   "relationship_id": "SNOMED cat - CPT4",
+   "reverse_relationship_id": "CPT4 - SNOMED cat",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "SNOMED meas - HCPCS": {
+   "relationship_id": "SNOMED meas - HCPCS",
+   "reverse_relationship_id": "HCPCS - SNOMED meas",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "SNOMED proc - HCPCS": {
+   "relationship_id": "SNOMED proc - HCPCS",
+   "reverse_relationship_id": "HCPCS - SNOMED proc",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "SPL - RxNorm": {
+   "relationship_id": "SPL - RxNorm",
+   "reverse_relationship_id": "RxNorm - SPL",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Scale of": {
+   "relationship_id": "Scale of",
+   "reverse_relationship_id": "Has Scale",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Scale type of": {
+   "relationship_id": "Scale type of",
+   "reverse_relationship_id": "Has scale type",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Schema to ICDO": {
+   "relationship_id": "Schema to ICDO",
+   "reverse_relationship_id": "ICDO to Schema",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Schema to Value": {
+   "relationship_id": "Schema to Value",
+   "reverse_relationship_id": "Value to Schema",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Schema to Variable": {
+   "relationship_id": "Schema to Variable",
+   "reverse_relationship_id": "Variable to Schema",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Setting of": {
+   "relationship_id": "Setting of",
+   "reverse_relationship_id": "Has setting",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Severity of": {
+   "relationship_id": "Severity of",
+   "reverse_relationship_id": "Has severity",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Source - RxNorm eq": {
+   "relationship_id": "Source - RxNorm eq",
+   "reverse_relationship_id": "RxNorm - Source eq",
+   "is_hierarchical": false,
+   "defines_ancestry": true
+  },
+  "Spec active ing of": {
+   "relationship_id": "Spec active ing of",
+   "reverse_relationship_id": "Has spec active ing",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Specimen identity of": {
+   "relationship_id": "Specimen identity of",
+   "reverse_relationship_id": "Has specimen source",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Specimen morph of": {
+   "relationship_id": "Specimen morph of",
+   "reverse_relationship_id": "Has specimen morph",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Specimen of": {
+   "relationship_id": "Specimen of",
+   "reverse_relationship_id": "Has specimen",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Specimen proc of": {
+   "relationship_id": "Specimen proc of",
+   "reverse_relationship_id": "Has specimen proc",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Specimen subst of": {
+   "relationship_id": "Specimen subst of",
+   "reverse_relationship_id": "Has specimen subst",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Specimen topo of": {
+   "relationship_id": "Specimen topo of",
+   "reverse_relationship_id": "Has specimen topo",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Stage of": {
+   "relationship_id": "Stage of",
+   "reverse_relationship_id": "Has stage",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Start date of": {
+   "relationship_id": "Start date of",
+   "reverse_relationship_id": "Has start date",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "State of matter of": {
+   "relationship_id": "State of matter of",
+   "reverse_relationship_id": "Has state of matter",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Status of": {
+   "relationship_id": "Status of",
+   "reverse_relationship_id": "Has status",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Steroid tx of": {
+   "relationship_id": "Steroid tx of",
+   "reverse_relationship_id": "Has steroid tx",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Strength of": {
+   "relationship_id": "Strength of",
+   "reverse_relationship_id": "Has strength",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Sub-specimen of": {
+   "relationship_id": "Sub-specimen of",
+   "reverse_relationship_id": "Has sub-specimen",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Subject matter of": {
+   "relationship_id": "Subject matter of",
+   "reverse_relationship_id": "Has subject matter",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Subject of": {
+   "relationship_id": "Subject of",
+   "reverse_relationship_id": "Towards",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Subst used by": {
+   "relationship_id": "Subst used by",
+   "reverse_relationship_id": "Using subst",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Subsumes": {
+   "relationship_id": "Subsumes",
+   "reverse_relationship_id": "Is a",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Supplier of": {
+   "relationship_id": "Supplier of",
+   "reverse_relationship_id": "Has supplier",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Supportive med of": {
+   "relationship_id": "Supportive med of",
+   "reverse_relationship_id": "Has supportive med",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Surf character of": {
+   "relationship_id": "Surf character of",
+   "reverse_relationship_id": "Has surface char",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Surface texture of": {
+   "relationship_id": "Surface texture of",
+   "reverse_relationship_id": "Has surface texture",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Surgical appr of": {
+   "relationship_id": "Surgical appr of",
+   "reverse_relationship_id": "Has surgical appr",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Synth regimen of": {
+   "relationship_id": "Synth regimen of",
+   "reverse_relationship_id": "Has synth regimen",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "System of": {
+   "relationship_id": "System of",
+   "reverse_relationship_id": "Has system",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Targ population of": {
+   "relationship_id": "Targ population of",
+   "reverse_relationship_id": "Has targ population",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Targeted therapy of": {
+   "relationship_id": "Targeted therapy of",
+   "reverse_relationship_id": "Has targeted therapy",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Technique of": {
+   "relationship_id": "Technique of",
+   "reverse_relationship_id": "Has technique",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Temp related to": {
+   "relationship_id": "Temp related to",
+   "reverse_relationship_id": "Has temp finding",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Temporal context of": {
+   "relationship_id": "Temporal context of",
+   "reverse_relationship_id": "Has temporal context",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Therap class of": {
+   "relationship_id": "Therap class of",
+   "reverse_relationship_id": "Has therap class",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Time aspect of": {
+   "relationship_id": "Time aspect of",
+   "reverse_relationship_id": "Has time aspect",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Topic of": {
+   "relationship_id": "Topic of",
+   "reverse_relationship_id": "Has Topic",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Topography of ICDO": {
+   "relationship_id": "Topography of ICDO",
+   "reverse_relationship_id": "Has Topography ICDO",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Towards": {
+   "relationship_id": "Towards",
+   "reverse_relationship_id": "Subject of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Trade family grp of": {
+   "relationship_id": "Trade family grp of",
+   "reverse_relationship_id": "Has trade family grp",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Tradename of": {
+   "relationship_id": "Tradename of",
+   "reverse_relationship_id": "Has tradename",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Transcribes to": {
+   "relationship_id": "Transcribes to",
+   "reverse_relationship_id": "Is transcribed from",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Transformation of": {
+   "relationship_id": "Transformation of",
+   "reverse_relationship_id": "Has transformation",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Translates to": {
+   "relationship_id": "Translates to",
+   "reverse_relationship_id": "Is translated from",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Typ bill - Freq Code": {
+   "relationship_id": "Typ bill - Freq Code",
+   "reverse_relationship_id": "Freq Code - Typ bill",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Typ bill - Typ bill3": {
+   "relationship_id": "Typ bill - Typ bill3",
+   "reverse_relationship_id": "Typ bill3 - Typ bill",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Typ bill3 - Typ bill": {
+   "relationship_id": "Typ bill3 - Typ bill",
+   "reverse_relationship_id": "Typ bill - Typ bill3",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Type mapped from": {
+   "relationship_id": "Type mapped from",
+   "reverse_relationship_id": "Maps to type",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Type of": {
+   "relationship_id": "Type of",
+   "reverse_relationship_id": "Has type",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Type of service of": {
+   "relationship_id": "Type of service of",
+   "reverse_relationship_id": "Has type of service",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "UCUM replaced by": {
+   "relationship_id": "UCUM replaced by",
+   "reverse_relationship_id": "UCUM replaces",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "UCUM replaces": {
+   "relationship_id": "UCUM replaces",
+   "reverse_relationship_id": "UCUM replaced by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Unit mapped from": {
+   "relationship_id": "Unit mapped from",
+   "reverse_relationship_id": "Maps to unit",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Unit of": {
+   "relationship_id": "Unit of",
+   "reverse_relationship_id": "Has unit",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Unit of admin of": {
+   "relationship_id": "Unit of admin of",
+   "reverse_relationship_id": "Has unit of admin",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Unit of presen of": {
+   "relationship_id": "Unit of presen of",
+   "reverse_relationship_id": "Has unit of presen",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Unit of prod use of": {
+   "relationship_id": "Unit of prod use of",
+   "reverse_relationship_id": "Has unit of prod use",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Using acc device": {
+   "relationship_id": "Using acc device",
+   "reverse_relationship_id": "Acc device used by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Using device": {
+   "relationship_id": "Using device",
+   "reverse_relationship_id": "Device used by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Using energy": {
+   "relationship_id": "Using energy",
+   "reverse_relationship_id": "Energy used by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Using finding inform": {
+   "relationship_id": "Using finding inform",
+   "reverse_relationship_id": "Finding inform of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Using finding method": {
+   "relationship_id": "Using finding method",
+   "reverse_relationship_id": "Finding method of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Using subst": {
+   "relationship_id": "Using subst",
+   "reverse_relationship_id": "Subst used by",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VA Class - SNOMED eq": {
+   "relationship_id": "VA Class - SNOMED eq",
+   "reverse_relationship_id": "SNOMED - VA Class eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VA Class to ATC eq": {
+   "relationship_id": "VA Class to ATC eq",
+   "reverse_relationship_id": "ATC to VA Class eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VA Class to NDFRT eq": {
+   "relationship_id": "VA Class to NDFRT eq",
+   "reverse_relationship_id": "NDFRT to VA Class eq",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VAProd - NDFRT": {
+   "relationship_id": "VAProd - NDFRT",
+   "reverse_relationship_id": "NDFRT - VAProd",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VAProd - RxNorm eq": {
+   "relationship_id": "VAProd - RxNorm eq",
+   "reverse_relationship_id": "RxNorm - VAProd eq",
+   "is_hierarchical": false,
+   "defines_ancestry": true
+  },
+  "VMP has prescr stat": {
+   "relationship_id": "VMP has prescr stat",
+   "reverse_relationship_id": "VMP prescr stat of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VMP of": {
+   "relationship_id": "VMP of",
+   "reverse_relationship_id": "Has VMP",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VMP prescr stat of": {
+   "relationship_id": "VMP prescr stat of",
+   "reverse_relationship_id": "VMP has prescr stat",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VRP has prescr stat": {
+   "relationship_id": "VRP has prescr stat",
+   "reverse_relationship_id": "VRP prescr stat of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VRP of": {
+   "relationship_id": "VRP of",
+   "reverse_relationship_id": "Has VRP",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "VRP prescr stat of": {
+   "relationship_id": "VRP prescr stat of",
+   "reverse_relationship_id": "VRP has prescr stat",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Vaccine group of": {
+   "relationship_id": "Vaccine group of",
+   "reverse_relationship_id": "Has vaccine group",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Value mapped from": {
+   "relationship_id": "Value mapped from",
+   "reverse_relationship_id": "Maps to value",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Value of": {
+   "relationship_id": "Value of",
+   "reverse_relationship_id": "Has Value",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Value to Schema": {
+   "relationship_id": "Value to Schema",
+   "reverse_relationship_id": "Schema to Value",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Variable has date": {
+   "relationship_id": "Variable has date",
+   "reverse_relationship_id": "Date of variable",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Variable to Schema": {
+   "relationship_id": "Variable to Schema",
+   "reverse_relationship_id": "Schema to Variable",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Variant of": {
+   "relationship_id": "Variant of",
+   "reverse_relationship_id": "Has variant",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  },
+  "Version contains": {
+   "relationship_id": "Version contains",
+   "reverse_relationship_id": "Contained in version",
+   "is_hierarchical": true,
+   "defines_ancestry": false
+  },
+  "Visit cat - PoS": {
+   "relationship_id": "Visit cat - PoS",
+   "reverse_relationship_id": "PoS - Visit cat",
+   "is_hierarchical": true,
+   "defines_ancestry": true
+  },
+  "Whole of": {
+   "relationship_id": "Whole of",
+   "reverse_relationship_id": "Regional part of",
+   "is_hierarchical": false,
+   "defines_ancestry": false
+  }
+ },
+ "concepts": {
+  "1004383": {
+   "concept_id": 1004383,
+   "concept_name": "Total score",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "LOINC Component",
+   "standard_concept": null,
+   "invalid_reason": null
+  },
+  "1011980": {
+   "concept_id": 1011980,
+   "concept_name": "Montreal Cognitive Assessment",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "LOINC Method",
+   "standard_concept": null,
+   "invalid_reason": null
+  },
+  "1012735": {
+   "concept_id": 1012735,
+   "concept_name": "Score",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "LOINC Property",
+   "standard_concept": null,
+   "invalid_reason": null
+  },
+  "1029636": {
+   "concept_id": 1029636,
+   "concept_name": "Finding",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "LOINC Property",
+   "standard_concept": null,
+   "invalid_reason": null
+  },
+  "1029706": {
+   "concept_id": 1029706,
+   "concept_name": "Number (count)",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "LOINC Property",
+   "standard_concept": null,
+   "invalid_reason": null
+  },
+  "1029740": {
+   "concept_id": 1029740,
+   "concept_name": "Time (e.g. seconds)",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "LOINC Property",
+   "standard_concept": null,
+   "invalid_reason": null
+  },
+  "1033749": {
+   "concept_id": 1033749,
+   "concept_name": "Ord",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "LOINC Scale",
+   "standard_concept": null,
+   "invalid_reason": null
+  },
+  "1033751": {
+   "concept_id": 1033751,
+   "concept_name": "Qn",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "LOINC Scale",
+   "standard_concept": null,
+   "invalid_reason": null
+  },
+  "42530924": {
+   "concept_id": 42530924,
+   "concept_name": "Not difficult at all",
+   "domain_id": "Meas Value",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Answer",
+   "standard_concept": "S",
+   "invalid_reason": null
+  },
+  "43054876": {
+   "concept_id": 43054876,
+   "concept_name": "Montreal Cognitive Assessment [MoCA]",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Survey",
+   "standard_concept": "S",
+   "invalid_reason": null
+  },
+  "43054915": {
+   "concept_id": 43054915,
+   "concept_name": "Total score [MoCA]",
+   "domain_id": "Observation",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Survey",
+   "standard_concept": "S",
+   "invalid_reason": null
+  },
+  "44819096": {
+   "concept_id": 44819096,
+   "concept_name": "OMOP Standardized Vocabularies",
+   "domain_id": "Metadata",
+   "vocabulary_id": "Vocabulary",
+   "concept_class_id": "Vocabulary",
+   "standard_concept": null,
+   "invalid_reason": null
+  },
+  "45877108": {
+   "concept_id": 45877108,
+   "concept_name": "Somewhat difficult",
+   "domain_id": "Meas Value",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Answer",
+   "standard_concept": "S",
+   "invalid_reason": null
+  },
+  "45878994": {
+   "concept_id": 45878994,
+   "concept_name": "More than half the days",
+   "domain_id": "Meas Value",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Answer",
+   "standard_concept": "S",
+   "invalid_reason": null
+  },
+  "45879886": {
+   "concept_id": 45879886,
+   "concept_name": "Several days",
+   "domain_id": "Meas Value",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Answer",
+   "standard_concept": "S",
+   "invalid_reason": null
+  },
+  "45882010": {
+   "concept_id": 45882010,
+   "concept_name": "Nearly every day",
+   "domain_id": "Meas Value",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Answer",
+   "standard_concept": "S",
+   "invalid_reason": null
+  },
+  "45883172": {
+   "concept_id": 45883172,
+   "concept_name": "Not at all",
+   "domain_id": "Meas Value",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Answer",
+   "standard_concept": "S",
+   "invalid_reason": null
+  },
+  "45883817": {
+   "concept_id": 45883817,
+   "concept_name": "Extremely difficult",
+   "domain_id": "Meas Value",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Answer",
+   "standard_concept": "S",
+   "invalid_reason": null
+  },
+  "45884578": {
+   "concept_id": 45884578,
+   "concept_name": "Very difficult",
+   "domain_id": "Meas Value",
+   "vocabulary_id": "LOINC",
+   "concept_class_id": "Answer",
+   "standard_concept": "S",
+   "invalid_reason": null
+  }
+ },
+ "relationship_usage": {
+  "Answer of": [
+   [
+    "Answer",
+    "Claims Attachment",
+    null
+   ],
+   [
+    "Answer",
+    "Claims Attachment",
+    "S"
+   ],
+   [
+    "Answer",
+    "Clinical Observation",
+    null
+   ],
+   [
+    "Answer",
+    "Clinical Observation",
+    "S"
+   ],
+   [
+    "Answer",
+    "Lab Test",
+    null
+   ],
+   [
+    "Answer",
+    "Lab Test",
+    "S"
+   ],
+   [
+    "Answer",
+    "Survey",
+    null
+   ],
+   [
+    "Answer",
+    "Survey",
+    "S"
+   ],
+   [
+    "Qualifier Value",
+    "Lab Test",
+    "S"
+   ]
+  ],
+  "Component of": [
+   [
+    "Body Structure",
+    "Observable Entity",
+    null
+   ],
+   [
+    "Body Structure",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "Body Structure",
+    "Procedure",
+    null
+   ],
+   [
+    "Body Structure",
+    "Procedure",
+    "S"
+   ],
+   [
+    "Clinical Drug Form",
+    "Clinical Drug",
+    "S"
+   ],
+   [
+    "LOINC Component",
+    "Claims Attachment",
+    "S"
+   ],
+   [
+    "LOINC Component",
+    "Clinical Observation",
+    null
+   ],
+   [
+    "LOINC Component",
+    "Clinical Observation",
+    "S"
+   ],
+   [
+    "LOINC Component",
+    "Lab Test",
+    null
+   ],
+   [
+    "LOINC Component",
+    "Lab Test",
+    "S"
+   ],
+   [
+    "LOINC Component",
+    "Survey",
+    "S"
+   ],
+   [
+    "Morph Abnormality",
+    "ICD10PCS",
+    "S"
+   ],
+   [
+    "Morph Abnormality",
+    "Observable Entity",
+    null
+   ],
+   [
+    "Morph Abnormality",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "Observable Entity",
+    "Procedure",
+    null
+   ],
+   [
+    "Observable Entity",
+    "Procedure",
+    "S"
+   ],
+   [
+    "Organism",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "Organism",
+    "Procedure",
+    null
+   ],
+   [
+    "Organism",
+    "Procedure",
+    "S"
+   ],
+   [
+    "Pharma/Biol Product",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "Pharma/Biol Product",
+    "Procedure",
+    "S"
+   ],
+   [
+    "Physical Object",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "Substance",
+    "ICD10PCS",
+    null
+   ],
+   [
+    "Substance",
+    "ICD10PCS",
+    "S"
+   ],
+   [
+    "Substance",
+    "Observable Entity",
+    null
+   ],
+   [
+    "Substance",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "Substance",
+    "Procedure",
+    null
+   ],
+   [
+    "Substance",
+    "Procedure",
+    "S"
+   ]
+  ],
+  "Has Answer": [
+   [
+    "Claims Attachment",
+    "Answer",
+    "S"
+   ],
+   [
+    "Clinical Observation",
+    "Answer",
+    null
+   ],
+   [
+    "Clinical Observation",
+    "Answer",
+    "S"
+   ],
+   [
+    "Lab Test",
+    "Answer",
+    null
+   ],
+   [
+    "Lab Test",
+    "Answer",
+    "S"
+   ],
+   [
+    "Lab Test",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "Survey",
+    "Answer",
+    "S"
+   ]
+  ],
+  "Has component": [
+   [
+    "Claims Attachment",
+    "LOINC Component",
+    null
+   ],
+   [
+    "Clinical Drug",
+    "Clinical Drug Form",
+    "S"
+   ],
+   [
+    "Clinical Observation",
+    "LOINC Component",
+    null
+   ],
+   [
+    "ICD10PCS",
+    "Morph Abnormality",
+    "S"
+   ],
+   [
+    "ICD10PCS",
+    "Substance",
+    null
+   ],
+   [
+    "ICD10PCS",
+    "Substance",
+    "S"
+   ],
+   [
+    "Lab Test",
+    "LOINC Component",
+    null
+   ],
+   [
+    "Observable Entity",
+    "Body Structure",
+    "S"
+   ],
+   [
+    "Observable Entity",
+    "Morph Abnormality",
+    null
+   ],
+   [
+    "Observable Entity",
+    "Morph Abnormality",
+    "S"
+   ],
+   [
+    "Observable Entity",
+    "Organism",
+    "S"
+   ],
+   [
+    "Observable Entity",
+    "Pharma/Biol Product",
+    null
+   ],
+   [
+    "Observable Entity",
+    "Physical Object",
+    "S"
+   ],
+   [
+    "Observable Entity",
+    "Substance",
+    null
+   ],
+   [
+    "Observable Entity",
+    "Substance",
+    "S"
+   ],
+   [
+    "Procedure",
+    "Body Structure",
+    null
+   ],
+   [
+    "Procedure",
+    "Body Structure",
+    "S"
+   ],
+   [
+    "Procedure",
+    "Observable Entity",
+    null
+   ],
+   [
+    "Procedure",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "Procedure",
+    "Organism",
+    null
+   ],
+   [
+    "Procedure",
+    "Organism",
+    "S"
+   ],
+   [
+    "Procedure",
+    "Pharma/Biol Product",
+    null
+   ],
+   [
+    "Procedure",
+    "Substance",
+    null
+   ],
+   [
+    "Procedure",
+    "Substance",
+    "S"
+   ],
+   [
+    "Survey",
+    "LOINC Component",
+    null
+   ]
+  ],
+  "Has method": [
+   [
+    "Claims Attachment",
+    "LOINC Method",
+    null
+   ],
+   [
+    "Clinical Observation",
+    "LOINC Method",
+    null
+   ],
+   [
+    "ICD10PCS",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "ICD10PCS Hierarchy",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "Lab Test",
+    "LOINC Method",
+    null
+   ],
+   [
+    "Procedure",
+    "Qualifier Value",
+    null
+   ],
+   [
+    "Procedure",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "Survey",
+    "LOINC Method",
+    null
+   ]
+  ],
+  "Has property": [
+   [
+    "Claims Attachment",
+    "LOINC Property",
+    null
+   ],
+   [
+    "Clinical Observation",
+    "LOINC Property",
+    null
+   ],
+   [
+    "Dimension",
+    "Qualifier Value",
+    null
+   ],
+   [
+    "ICD10PCS",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "ICD10PCS",
+    "Qualifier Value",
+    null
+   ],
+   [
+    "ICD10PCS",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "Lab Test",
+    "LOINC Property",
+    null
+   ],
+   [
+    "Observable Entity",
+    "Qualifier Value",
+    null
+   ],
+   [
+    "Observable Entity",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "Procedure",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "Survey",
+    "LOINC Property",
+    null
+   ]
+  ],
+  "Has scale type": [
+   [
+    "Claims Attachment",
+    "LOINC Scale",
+    null
+   ],
+   [
+    "Clinical Observation",
+    "LOINC Scale",
+    null
+   ],
+   [
+    "ICD10PCS",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "Lab Test",
+    "LOINC Scale",
+    null
+   ],
+   [
+    "Observable Entity",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "Procedure",
+    "Qualifier Value",
+    "S"
+   ],
+   [
+    "Survey",
+    "LOINC Scale",
+    null
+   ]
+  ],
+  "Property of": [
+   [
+    "LOINC Property",
+    "Claims Attachment",
+    "S"
+   ],
+   [
+    "LOINC Property",
+    "Clinical Observation",
+    null
+   ],
+   [
+    "LOINC Property",
+    "Clinical Observation",
+    "S"
+   ],
+   [
+    "LOINC Property",
+    "Lab Test",
+    null
+   ],
+   [
+    "LOINC Property",
+    "Lab Test",
+    "S"
+   ],
+   [
+    "LOINC Property",
+    "Survey",
+    "S"
+   ],
+   [
+    "Observable Entity",
+    "ICD10PCS",
+    null
+   ],
+   [
+    "Observable Entity",
+    "ICD10PCS",
+    "S"
+   ],
+   [
+    "Qualifier Value",
+    "Dimension",
+    "S"
+   ],
+   [
+    "Qualifier Value",
+    "ICD10PCS",
+    null
+   ],
+   [
+    "Qualifier Value",
+    "ICD10PCS",
+    "S"
+   ],
+   [
+    "Qualifier Value",
+    "Observable Entity",
+    null
+   ],
+   [
+    "Qualifier Value",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "Qualifier Value",
+    "Procedure",
+    null
+   ],
+   [
+    "Qualifier Value",
+    "Procedure",
+    "S"
+   ]
+  ],
+  "Scale type of": [
+   [
+    "LOINC Scale",
+    "Claims Attachment",
+    "S"
+   ],
+   [
+    "LOINC Scale",
+    "Clinical Observation",
+    null
+   ],
+   [
+    "LOINC Scale",
+    "Clinical Observation",
+    "S"
+   ],
+   [
+    "LOINC Scale",
+    "Lab Test",
+    null
+   ],
+   [
+    "LOINC Scale",
+    "Lab Test",
+    "S"
+   ],
+   [
+    "LOINC Scale",
+    "Survey",
+    "S"
+   ],
+   [
+    "Qualifier Value",
+    "ICD10PCS",
+    "S"
+   ],
+   [
+    "Qualifier Value",
+    "Observable Entity",
+    null
+   ],
+   [
+    "Qualifier Value",
+    "Observable Entity",
+    "S"
+   ],
+   [
+    "Qualifier Value",
+    "Procedure",
+    null
+   ],
+   [
+    "Qualifier Value",
+    "Procedure",
+    "S"
+   ]
+  ]
+ },
+ "standard_names": {
+  "total score [moca]": [
+   {
+    "concept_id": 43054915,
+    "concept_name": "Total score [MoCA]",
+    "domain_id": "Observation",
+    "vocabulary_id": "LOINC",
+    "concept_class_id": "Survey",
+    "standard_concept": "S",
+    "invalid_reason": null
+   }
+  ]
+ },
+ "ancestors": [],
+ "_note": "Recorded from the datathon host (v5.0 29-AUG-26) by `gw-delta-vocab validate --write-snapshot` for GBHI 2.1, plus LOINC 43054876, 43054915, 1011980 and 1004383 added for relationship usage and duplicate-name checks, and 44819096 (vocabulary 'None') for the metadata-override fixture."
+}

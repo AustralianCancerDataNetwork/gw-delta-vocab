@@ -1,0 +1,30 @@
+# Known reserved 2-billion concept_id blocks that a layer may collide with.
+# Seeded from the Tufts CVB README "Reserved Ranges" table (blocks written in
+# billions, e.g. 2.07150-2.07250). The start is inclusive; the end is the next
+# block start, so `end` below is that value minus one.
+# Source: https://raw.githubusercontent.com/TuftsCTSI/CVB/main/README.md (read 2026-12-08).
+# The CVB repository is archived; work moved to OHDSI/CustomVocabularyBuilder.
+
+[[block]]
+name = "CVB GIS"
+start = 2051500000
+end = 2052499999
+status = "active"
+
+[[block]]
+name = "CVB MIMIC4"
+start = 2061500000
+end = 2062499999
+status = "active"
+
+[[block]]
+name = "CVB PSYCHIATRY"
+start = 2071500000
+end = 2072499999
+status = "retiring"
+
+[[block]]
+name = "CVB WAVEFORM"
+start = 2081500000
+end = 2082499999
+status = "active"
