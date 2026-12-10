@@ -4,29 +4,35 @@ from __future__ import annotations
 
 import hashlib
 import tomllib
+from collections.abc import Iterable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Self
 
+from groundworkers.plugins import GroundworkersError
+from omop_graph.extensions.relationship_classification import (
+    HierarchyDirection,
+    PredicateKind,
+)
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from gw_delta_vocab.model import CUSTOM_CONCEPT_FLOOR
 
-OverrideType = Literal[
-    "concept_attr",
-    "relationship_add_foreign",
-    "relationship_deprecate",
-    "ancestry",
-    "synonym_foreign",
-    "metadata",
-]
+OverrideType = Literal["relationship_add_foreign", "ancestry", "synonym_foreign"]
 HierarchyMode = Literal["flat", "tree", "grafted", "via_maps_to"]
 Role = Literal["standard", "institutional", "mapping_source"]
 ClosureDirection = Literal["down", "up"]
-CONTRACT_VERSION = "2.1"
+CONTRACT_VERSION = "3.0"
 
 
-class DescriptorError(ValueError):
-    """The descriptor file is missing, unreadable or does not match the schema."""
+class DescriptorError(GroundworkersError):
+    """The descriptor file cannot be loaded."""
+
+    def __init__(self, message: str, *, path: Path | None = None, missing: bool = False) -> None:
+        super().__init__(
+            "NOT_FOUND" if missing else "INVALID_INPUT", message,
+            target=str(path) if path is not None else "descriptor", hint="Check the layer descriptor TOML.",
+        )
 
 
 class _Strict(BaseModel):
@@ -40,13 +46,6 @@ class LayerSection(_Strict):
     default_role: Role = "standard"
 
 
-class NamespacesSection(_Strict):
-    vocabulary_ids: tuple[str, ...] = ()
-    concept_class_ids: tuple[str, ...] = ()
-    relationship_ids: tuple[str, ...] = ()
-    domain_ids: tuple[str, ...] = ()
-
-
 class IdsSection(_Strict):
     range: tuple[int, int]
     takes_over_block: str | None = None
@@ -58,21 +57,33 @@ class IdsSection(_Strict):
             raise ValueError(
                 f"ids.range must start at or above {CUSTOM_CONCEPT_FLOOR:,}."
             )
+        if high > 2**31 - 1:
+            raise ValueError("ids.range must fit signed 32-bit OMOP concept IDs.")
         if low > high:
             raise ValueError("ids.range start must not exceed its end.")
         return self
 
 
-class RelationshipClass(_Strict):
-    kind: str
+class RelationshipClassification(_Strict):
+    kind: PredicateKind
     subkind: str
-    direction: ClosureDirection | None = None
+    direction: HierarchyDirection | None = None
+    generalises: bool = False
 
 
 class HierarchySection(_Strict):
     modes: tuple[HierarchyMode, ...] = ("flat",)
     extra: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def _check_modes(self) -> Self:
+        expectations = set(self.modes) - {"via_maps_to"}
+        if len(expectations) > 1 or len(self.modes) != len(set(self.modes)):
+            raise ValueError("Choose at most one of flat, tree and grafted, with optional via_maps_to.")
+        if set(self.extra) & set(self.exclude):
+            raise ValueError("A relationship cannot be both included and excluded.")
+        return self
 
 
 class RelationshipSemantics(_Strict):
@@ -87,7 +98,6 @@ class RelationshipSemantics(_Strict):
     )
 
     meaning: str
-    ancestral: bool = False
     closure: bool = False
     direction: ClosureDirection | None = None
 
@@ -102,16 +112,41 @@ class SupersedesSection(_Strict):
     vocabulary_ids: tuple[str, ...] = ()
     concept_class_ids: tuple[str, ...] = ()
     concept_ids: tuple[int, ...] = ()
-    crosswalk_expected: bool = True
+
+    @model_validator(mode="after")
+    def _check_scope(self) -> Self:
+        if self.concept_ids and not (self.vocabulary_ids or self.concept_class_ids):
+            return self
+        if (self.vocabulary_ids or self.concept_class_ids) and not self.concept_ids:
+            return self
+        raise ValueError("Supersession needs concept_ids or at least one vocabulary or concept class filter.")
 
 
 class OverridesSection(_Strict):
     allow: tuple[OverrideType, ...] = ()
+    vocabularies: dict[OverrideType, tuple[str, ...]] = {}
+
+    @model_validator(mode="after")
+    def _check_scopes(self) -> Self:
+        if set(self.vocabularies) - set(self.allow):
+            raise ValueError("An override vocabulary scope requires the same entry in overrides.allow.")
+        if any(not scopes for scopes in self.vocabularies.values()):
+            raise ValueError("Override vocabulary scopes must name at least one vocabulary.")
+        return self
+
+    def permits(self, kind: OverrideType, foreign_vocabs: Iterable[str | None] = ()) -> bool:
+        if kind not in self.allow:
+            return False
+        scope = self.vocabularies.get(kind)
+        if scope is None:
+            return True
+        names = tuple(foreign_vocabs)
+        return bool(names) and all(name is not None and name in scope for name in names)
 
 
 class Caveat(_Strict):
     scope: str
-    severity: Literal["info", "warn"] = "warn"
+    severity: Literal["info", "warning"] = "warning"
     text: str
 
 
@@ -119,26 +154,13 @@ class Descriptor(_Strict):
     model_config = ConfigDict(json_schema_extra={"contract_version": CONTRACT_VERSION})
 
     layer: LayerSection
-    namespaces: NamespacesSection = NamespacesSection()
     ids: IdsSection
-    relationship_classes: dict[str, RelationshipClass] = {}
+    relationship_classes: dict[str, RelationshipClassification] = {}
     hierarchy: HierarchySection = HierarchySection()
     relationship_semantics: dict[str, RelationshipSemantics] = {}
     supersedes: SupersedesSection | None = None
     overrides: OverridesSection = OverridesSection()
     caveats: tuple[Caveat, ...] = ()
-
-    @model_validator(mode="after")
-    def _check_cross_references(self) -> Self:
-        unknown = sorted(
-            set(self.relationship_classes) - set(self.namespaces.relationship_ids)
-        )
-        if unknown:
-            raise ValueError(
-                "relationship_classes may only classify the layer's own relationship_ids; "
-                f"not declared in namespaces: {', '.join(unknown)}."
-            )
-        return self
 
     @property
     def layer_key(self) -> str:
@@ -164,13 +186,13 @@ class Descriptor(_Strict):
         return bool(scope.vocabulary_ids or scope.concept_class_ids)
 
 
+@dataclass(frozen=True)
 class LoadedDescriptor:
     """A parsed descriptor with the exact bytes it was read from."""
 
-    def __init__(self, descriptor: Descriptor, text: str, path: Path | None) -> None:
-        self.descriptor = descriptor
-        self.text = text
-        self.path = path
+    descriptor: Descriptor
+    text: str
+    path: Path | None
 
     @property
     def sha256(self) -> str:
@@ -182,7 +204,7 @@ def parse_descriptor(text: str, path: Path | None = None) -> LoadedDescriptor:
     try:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as exc:
-        raise DescriptorError(f"{where} is not valid TOML: {exc}") from exc
+        raise DescriptorError(f"{where} is not valid TOML: {exc}", path=path) from exc
     try:
         descriptor = Descriptor.model_validate(data)
     except ValidationError as exc:
@@ -191,7 +213,7 @@ def parse_descriptor(text: str, path: Path | None = None) -> LoadedDescriptor:
             for error in exc.errors()
         )
         raise DescriptorError(
-            f"{where} does not match the descriptor schema: {problems}"
+            f"{where} does not match the descriptor schema: {problems}", path=path
         ) from exc
     return LoadedDescriptor(descriptor, text, path)
 
@@ -201,6 +223,8 @@ def load_descriptor(path: Path) -> LoadedDescriptor:
         text = path.read_bytes().decode("utf-8")
     except OSError as exc:
         raise DescriptorError(
-            f"Cannot read descriptor {path}: {exc.strerror}."
+            f"Cannot read descriptor {path}: {exc.strerror}.", path=path, missing=True
         ) from exc
+    except UnicodeError as exc:
+        raise DescriptorError("Descriptor must use UTF-8.", path=path) from exc
     return parse_descriptor(text, path)

@@ -4,7 +4,7 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass
 
-CONTRACT_VERSION = "1.0"
+CONTRACT_VERSION = "2.0"
 
 
 @dataclass(frozen=True)
@@ -20,7 +20,6 @@ class LockedLayer:
     role: str
     bundle_sha256: str
     descriptor_sha256: str
-    ancestry_sha256: str
 
     @property
     def label(self) -> str:
@@ -32,12 +31,28 @@ def canonical_json(value: object) -> bytes:
 
 
 @dataclass(frozen=True)
+class VectorIdentity:
+    model: str
+    provider: str
+    dimensions: int | None
+    document_prefix_sha256: str
+    store_sha256: str
+
+
+@dataclass(frozen=True)
 class VocabularyLock:
     profile: str
     profile_hash: str
     host: HostIdentity
     layers: tuple[LockedLayer, ...]
     classification_sha256: str
+    composer_version: str
+    configurator_version: str
+    graph_version: str
+    ancestry_sha256: str
+    vector: VectorIdentity | None = None
+    standard_layer_concepts: int = 0
+    missing_embeddings: int = 0
     contract_version: str = CONTRACT_VERSION
 
     def to_bytes(self) -> bytes:

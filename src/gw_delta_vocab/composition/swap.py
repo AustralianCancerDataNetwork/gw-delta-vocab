@@ -1,15 +1,19 @@
-"""Point a serving stack config at a built profile (03 TR-1.6, TR-16)."""
+"""Point a serving stack config at a verified profile."""
 
+import hashlib
+import os
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from oa_configurator import ResolvedCDMDatabase, StackConfig
+from groundworkers.plugins import GroundworkersError
+from oa_configurator import StackConfig
 
 from gw_delta_vocab.composition import maintenance
 from gw_delta_vocab.composition.classification import MAPPING_FILE, ClassificationFiles
 from gw_delta_vocab.composition.plan import ProfileTarget
+from gw_delta_vocab.serving import MARKER, served_hash
 
 
 @dataclass(frozen=True)
@@ -19,19 +23,20 @@ class SwapResult:
 
 
 def check_serve_path(serve: Path, build: Path | None) -> None:
-    if build is None:
-        raise ValueError("M5-SERVE-CONFIG: serve_config needs a stack config loaded from a file.")
-    if serve.resolve() == build.resolve():
-        raise ValueError("M5-SERVE-CONFIG: serve_config must not be the stack config compose reads.")
-    if serve.parent.resolve() != build.parent.resolve():
-        # Relative paths in the copy must resolve exactly as they do in the original.
-        raise ValueError("M5-SERVE-CONFIG: serve_config must sit beside the stack config.")
-    if serve.is_symlink():
-        raise ValueError("M5-SERVE-CONFIG: serve_config cannot be a symbolic link.")
+    if build is None or serve.resolve() == build.resolve() or serve.parent.resolve() != build.parent.resolve():
+        raise GroundworkersError(
+            "INVALID_INPUT", "serve_config must be a separate file beside the build config.",
+            target=str(serve),
+        )
+    if serve.is_symlink() or (serve.exists() and served_hash(serve) is None):
+        raise GroundworkersError(
+            "INVALID_INPUT", "serve_config already exists without a generated profile marker.",
+            target=str(serve), hint="Choose a new file for serve_config.",
+        )
 
 
 def swap(
-    stack: StackConfig, database: ResolvedCDMDatabase, target: ProfileTarget,
+    stack: StackConfig, routing: maintenance.ProfileRouting, target: ProfileTarget,
     classification: ClassificationFiles, serve: Path,
 ) -> SwapResult:
     """Write ``serve`` with the CDM entry routed to ``target``, after readiness passes.
@@ -41,12 +46,20 @@ def swap(
     kept at ``<serve>.bak``.
     """
     check_serve_path(serve, stack.loaded_path)
-    candidate = serve.with_name(f".{serve.stem}.candidate{serve.suffix}")
-    candidate.unlink(missing_ok=True)
+    from tempfile import mkstemp
+
+    fd, name = mkstemp(dir=serve.parent, prefix=".gwdv-serve-", suffix=".toml")
+    os.close(fd)
+    candidate = Path(name)
     try:
-        maintenance.derived_config(
-            stack, database, target.path, candidate, connection=f"gwdv_profile_{target.profile}"
-        )
+        maintenance.derived_config(stack, routing, target, candidate, serving=True)
+        with candidate.open("r+b") as stream:
+            content = stream.read()
+            stream.seek(0)
+            content_hash = hashlib.sha256(content).hexdigest()
+            stream.write(f"{MARKER}{target.profile_hash} {content_hash}\n".encode() + content)
+            stream.flush()
+            os.fsync(stream.fileno())
         if serve.is_file() and serve.read_bytes() == candidate.read_bytes():
             return SwapResult(serve, changed=False)
         with TemporaryDirectory(prefix=".gwdv-swap-") as temporary:
@@ -55,8 +68,19 @@ def swap(
             maintenance.verify(candidate, target, target.lock_path, mapping)
         if serve.exists():
             # Copy, so ``serve`` stays in place until the atomic replace below.
-            shutil.copy2(serve, serve.with_name(f"{serve.name}.bak"))
+            with TemporaryDirectory(dir=serve.parent, prefix=".gwdv-backup-") as backup_dir:
+                backup = Path(backup_dir) / "backup.toml"
+                shutil.copy2(serve, backup)
+                backup.replace(serve.with_name(f"{serve.name}.bak"))
+        check_serve_path(serve, stack.loaded_path)
         candidate.replace(serve)
+        if hasattr(os, "O_DIRECTORY"):
+            fd = os.open(serve.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
     finally:
         candidate.unlink(missing_ok=True)
+        candidate.with_name(candidate.name + '.bak').unlink(missing_ok=True)
     return SwapResult(serve, changed=True)

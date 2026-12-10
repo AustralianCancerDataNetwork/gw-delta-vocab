@@ -1,6 +1,7 @@
 """Prepare a DuckDB profile by copying a closed, vocabulary-only host database."""
 
 import ctypes
+import logging
 import os
 import platform
 import shutil
@@ -8,11 +9,14 @@ import subprocess
 from pathlib import Path
 from time import perf_counter
 
+from groundworkers.plugins import GroundworkersError
 from sqlalchemy import Connection, text
 
-from gw_delta_vocab.adapters.omop_delta import sha256_file
-from gw_delta_vocab.composition.dialect import DialectOps, Location
-from gw_delta_vocab.composition.executor import OMOP_KEYS, BaseHandle
+from gw_delta_vocab.composition.catalog import DuckDBCatalog, Location
+from gw_delta_vocab.composition.executor import OMOP_KEYS
+from gw_delta_vocab.files import sha256_file
+
+logger = logging.getLogger(__name__)
 
 CLASSIFICATION_TABLES = frozenset({"relationship_class", "relationship_mapping"})
 PROVENANCE_SCHEMA = "oa_configurator_provenance"
@@ -21,10 +25,10 @@ PROVENANCE_SCHEMA = "oa_configurator_provenance"
 def check_no_wal(path: Path) -> None:
     wal = path.with_name(f"{path.name}.wal")
     if wal.exists() or wal.is_symlink():
-        raise ValueError(f"M4-HOST-WAL: {path.name} has a WAL. Compose requires a checkpointed host.")
+        raise GroundworkersError("BACKEND_UNAVAIL", "Compose requires a checkpointed DuckDB file.", target=str(path))
 
 
-def check_vocab_only(connection: Connection, ops: DialectOps) -> tuple[str, ...]:
+def check_vocab_only(connection: Connection, ops: DuckDBCatalog) -> tuple[str, ...]:
     catalog = ops.current_catalog(connection)
     relations = tuple(
         connection.execute(
@@ -40,17 +44,17 @@ def check_vocab_only(connection: Connection, ops: DialectOps) -> tuple[str, ...]
         if schema != "main" or kind != "BASE TABLE" or name not in OMOP_KEYS.keys() | CLASSIFICATION_TABLES
     )
     if unexpected:
-        raise ValueError(f"M4-HOST-TABLES: compose requires a vocabulary-only host: {', '.join(unexpected)}.")
+        raise GroundworkersError("INVALID_INPUT", f"compose requires a vocabulary-only host: {', '.join(unexpected)}.", target="profile")
     names = {name for _, name, _ in relations}
     if not {"concept", "relationship"} <= names:
-        raise ValueError("M4-HOST-TABLES: host vocabulary tables must be in main.")
+        raise GroundworkersError("INVALID_INPUT", "host vocabulary tables must be in main.", target="profile")
     if "schema_registry" not in ops.tables(connection, Location(PROVENANCE_SCHEMA)):
-        raise ValueError("M4-HOST-REGISTRY: the host has no drift registry to preserve.")
+        raise GroundworkersError("MISSING_STORAGE_TABLE", "The host has no drift registry to preserve.", target="schema_registry")
     return tuple(sorted(names & OMOP_KEYS.keys()))
 
 
 class DuckDBBootstrap:
-    def prepare(self, source: Path, destination: Path, expected_sha256: str) -> tuple[BaseHandle, str, float]:
+    def prepare(self, source: Path, destination: Path, expected_sha256: str) -> tuple[str, float]:
         check_no_wal(source)
         started = perf_counter()
         copy_mode = self._copy(source, destination)
@@ -58,8 +62,8 @@ class DuckDBBootstrap:
         check_no_wal(source)
         destination.chmod(0o600)
         if sha256_file(destination) != expected_sha256:
-            raise ValueError("M4-HOST-CHANGED: host file changed during composition.")
-        return BaseHandle(Location("main"), in_place=True), copy_mode, copy_seconds
+            raise GroundworkersError("BACKEND_UNAVAIL", "Host file changed during composition.", target=str(source))
+        return copy_mode, copy_seconds
 
     @staticmethod
     def _copy(source: Path, destination: Path) -> str:
@@ -79,5 +83,10 @@ class DuckDBBootstrap:
             if result.returncode == 0:
                 return "copy-on-write (reflink)"
         destination.unlink(missing_ok=True)
+        if shutil.disk_usage(destination.parent).free < source.stat().st_size:
+            raise GroundworkersError(
+                "BACKEND_UNAVAIL", "There is insufficient space for a plain copy.", target=str(destination.parent),
+            )
+        logger.info("Copying %s without filesystem cloning", source.name)
         shutil.copyfile(source, destination)
         return "plain copy"

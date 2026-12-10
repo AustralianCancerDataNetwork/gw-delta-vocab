@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
-from enum import StrEnum
 from pathlib import Path
 from typing import Any, Literal
 
+from groundworkers.plugins import PluginLintSeverity as Severity
 from omop_alchemy.cdm.model.vocabulary import (
     Concept,
     Concept_Ancestor,
@@ -20,34 +20,69 @@ from omop_alchemy.cdm.model.vocabulary import (
     Vocabulary,
 )
 
+from gw_delta_vocab.findings import FINDING_CODES, FindingCode
+
+RELEASE_MODELS = {
+    model.__tablename__: model
+    for model in (
+        Vocabulary, Concept_Class, Domain, Concept, Relationship,
+        Concept_Relationship, Concept_Ancestor, Concept_Synonym, Drug_Strength,
+    )
+}
+
+
+@dataclass(frozen=True)
+class InstalledLayer:
+    """Registry identity of one active, immutable release."""
+
+    layer_id: str
+    version: str
+    schema_name: str
+    descriptor_toml: str
+    descriptor_sha256: str
+    bundle_sha256: str
+    host_vocab_version: str
+
+    @property
+    def key(self) -> tuple[str, str]:
+        return self.layer_id, self.version
+
+    @property
+    def label(self) -> str:
+        return f"{self.layer_id}@{self.version}"
+
+
 #: Lowest concept_id OMOP reserves for site and community extensions.
 CUSTOM_CONCEPT_FLOOR = 2_000_000_000
-
-
-class Severity(StrEnum):
-    ERROR = "error"
-    WARN = "warn"
-    INFO = "info"
 
 
 @dataclass(frozen=True, order=True)
 class Finding:
     """One validation or intake result. Sorts by code, table, then key."""
 
-    code: str
+    code: FindingCode
     severity: Severity
     table: str
     key: str
     message: str
+    #: Machine-readable cause, for codes that cover several causes (a dropped edge).
+    reason: str | None = field(default=None, compare=False)
+
+    def __post_init__(self) -> None:
+        if self.code not in FINDING_CODES:
+            raise ValueError(f"Unknown finding code: {self.code}")
 
     def as_dict(self) -> dict[str, str]:
-        return {
+        result = {
             "code": self.code,
             "severity": self.severity.value,
             "table": self.table,
             "key": self.key,
             "message": self.message,
         }
+        if self.reason is not None:
+            result["reason"] = self.reason
+        return result
 
 
 @dataclass(frozen=True)

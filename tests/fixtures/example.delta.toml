@@ -1,0 +1,21 @@
+[layer]
+id = "EXAMPLE"
+version = "1.0"
+steward = "Example vocabulary maintainers"
+
+[ids]
+range = [2099100001, 2099100999]
+
+[relationship_classes]
+"Summarizes sample" = { kind = "Association", subkind = "Administrative" }
+"Sample summary in" = { kind = "Association", subkind = "Administrative" }
+
+[hierarchy]
+modes = ["tree"]
+
+[relationship_semantics]
+"Has component" = { meaning = "groups synthetic observations and their attributes", closure = true, direction = "down" }
+
+[supersedes]
+vocabulary_ids = ["HOST"]
+concept_class_ids = ["Survey"]

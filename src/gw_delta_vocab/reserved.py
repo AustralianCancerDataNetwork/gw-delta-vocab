@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import tomllib
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from importlib.resources import files
+
+from omop_alchemy.cdm.model.vocabulary import Concept
 
 
 @dataclass(frozen=True)
@@ -31,6 +34,7 @@ class KnownLayer:
     domain_ids: frozenset[str] = frozenset()
     concept_ids: frozenset[int] = field(default=frozenset())
     takes_over_block: str | None = None
+    concepts_by_id: Mapping[int, Concept] = field(default_factory=dict, repr=False, compare=False)
 
     @property
     def key(self) -> str:

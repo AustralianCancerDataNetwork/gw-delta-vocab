@@ -4,9 +4,22 @@ from pathlib import Path
 from typing import Annotated, ClassVar, Self
 
 from oa_configurator import CDMDatabaseConfig, PackageConfigBase, RefTo, StackConfig
-from pydantic import Field, PrivateAttr
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator
 
-from gw_delta_vocab.paths import resolve_descriptors_dir, resolve_stack_directory
+from gw_delta_vocab.paths import resolve_stack_directory
+
+
+class ProfileConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    layers: tuple[str, ...] = ()
+
+    @field_validator("layers")
+    @classmethod
+    def _unique_ids(cls, layers: tuple[str, ...]) -> tuple[str, ...]:
+        if len(layers) != len(set(layers)) or any(not layer for layer in layers):
+            raise ValueError("Profile layer IDs must be non-empty and unique.")
+        return layers
 
 
 class GwDeltaVocabConfig(PackageConfigBase):
@@ -24,10 +37,19 @@ class GwDeltaVocabConfig(PackageConfigBase):
         description="Schema containing the layer registry. Must start with gwdv_, "
         "the prefix that marks schemas owned by this plugin.",
     )
-    descriptors_dir: str | None = Field(
-        default=None,
-        description="Descriptor directory. Relative paths resolve against the stack config file.",
+    profiles: dict[str, ProfileConfig] = Field(
+        default_factory=lambda: {"default": ProfileConfig()},
+        description="Named profiles and their ordered installed-layer IDs.",
     )
+
+    @field_validator("profiles")
+    @classmethod
+    def _valid_names(cls, profiles: dict[str, ProfileConfig]) -> dict[str, ProfileConfig]:
+        import re
+
+        if any(re.fullmatch(r"[a-z][a-z0-9_-]{0,39}", name) is None for name in profiles):
+            raise ValueError("Profile names must start with a lowercase letter and use lowercase letters, digits, hyphens or underscores.")
+        return profiles
 
     profiles_dir: str | None = Field(
         default=None,
@@ -48,11 +70,6 @@ class GwDeltaVocabConfig(PackageConfigBase):
         candidate = super().validate_candidate(config)
         candidate._config_path = config.loaded_path
         return candidate
-
-    @property
-    def descriptors_path(self) -> Path | None:
-        """Resolve the directory while retaining the configured spelling."""
-        return resolve_descriptors_dir(self.descriptors_dir, self._config_path)
 
     @property
     def profiles_path(self) -> Path | None:

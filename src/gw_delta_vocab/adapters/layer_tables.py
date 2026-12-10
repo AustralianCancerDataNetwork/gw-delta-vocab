@@ -2,19 +2,11 @@
 
 from collections.abc import Iterable, Sequence
 from itertools import batched
-from typing import cast
+from typing import Any, cast
 
 from omop_alchemy.cdm.model.vocabulary import (
     Concept,
-    Concept_Ancestor,
-    Concept_Class,
-    Concept_Relationship,
-    Concept_Synonym,
-    Domain,
-    Drug_Strength,
-    Relationship,
     Source_To_Concept_Map,
-    Vocabulary,
 )
 from sqlalchemy import (
     JSON,
@@ -33,22 +25,10 @@ from sqlalchemy import (
 )
 
 from gw_delta_vocab.adapters.layer_db import LayerStoreError
-from gw_delta_vocab.ancestry import Ancestry
-from gw_delta_vocab.closure import StructureRow
-from gw_delta_vocab.model import DeltaBundle
+from gw_delta_vocab.model import RELEASE_MODELS, DeltaBundle, SourceInfo
 
 BATCH_SIZE = 5000
-OMOP_TABLES = (
-    Vocabulary,
-    Concept_Class,
-    Domain,
-    Concept,
-    Relationship,
-    Concept_Relationship,
-    Concept_Ancestor,
-    Concept_Synonym,
-    Drug_Strength,
-)
+OMOP_TABLES = tuple(RELEASE_MODELS.values())
 # Host tables compose carries through unchanged; no layer writes them. See _UNSUPPORTED_TABLES
 # in adapters/omop_delta.py for why source_to_concept_map is here.
 HOST_ONLY_TABLES = (Source_To_Concept_Map,)
@@ -60,7 +40,7 @@ def registry_tables(schema: str) -> tuple[Table, Table]:
         "layer",
         metadata,
         Column("layer_id", String, primary_key=True),
-        Column("version", String, primary_key=True),
+        Column("version", String, nullable=False),
         Column("schema_name", String, nullable=False),
         Column("descriptor_toml", Text, nullable=False),
         Column("descriptor_sha256", String(64), nullable=False),
@@ -70,9 +50,6 @@ def registry_tables(schema: str) -> tuple[Table, Table]:
         Column("validated_at", DateTime(timezone=True), nullable=False),
         Column("installed_at", DateTime(timezone=True), nullable=False),
         Column("status", String, nullable=False),
-        Column("ancestry_count", Integer, nullable=False),
-        Column("ancestry_sha256", String(64), nullable=False),
-        Column("structure_count", Integer, nullable=False),
         UniqueConstraint("schema_name"),
     )
     findings = Table(
@@ -125,22 +102,6 @@ def _provenance_table(metadata: MetaData) -> Table:
     )
 
 
-def _structure_table(metadata: MetaData) -> Table:
-    return Table(
-        "structure_closure",
-        metadata,
-        Column(
-            "relationship_id",
-            Relationship.__table__.c.relationship_id.type,
-            primary_key=True,
-        ),
-        Column("whole_concept_id", Integer, primary_key=True, autoincrement=False),
-        Column("part_concept_id", Integer, primary_key=True, autoincrement=False),
-        Column("min_levels", Integer, nullable=False),
-        Column("max_levels", Integer, nullable=False),
-    )
-
-
 def insert_batches(
     connection: Connection, table: Table, rows: Iterable[dict[str, object]]
 ) -> None:
@@ -166,21 +127,37 @@ def _write_table(connection: Connection, table: Table, rows: Sequence[object]) -
         )
 
 
-def write_layer_tables(
-    connection: Connection,
-    schema: str,
-    bundle: DeltaBundle,
-    ancestry: Ancestry,
-    structure: tuple[StructureRow, ...],
-) -> None:
+def write_layer_tables(connection: Connection, schema: str, bundle: DeltaBundle) -> None:
+    """Persist the release rows, including shipped ancestry as source data."""
     metadata = MetaData(schema=schema)
     for model in OMOP_TABLES:
         table = _omop_table(metadata, cast(Table, model.__table__))
-        rows = (
-            ancestry.rows
-            if table.name == "concept_ancestor"
-            else getattr(bundle, table.name)
-        )
-        _write_table(connection, table, rows or ())
+        _write_table(connection, table, getattr(bundle, table.name) or ())
     _write_table(connection, _provenance_table(metadata), bundle.provenance)
-    _write_table(connection, _structure_table(metadata), structure)
+
+
+def read_layer_concepts(connection: Connection, schema: str) -> dict[int, Concept]:
+    """Read concepts needed to validate references to other installed layers."""
+    relation = _omop_table(MetaData(schema=schema), cast(Table, Concept.__table__))
+    return {
+        row["concept_id"]: Concept(**row) for row in connection.execute(select(relation)).mappings()
+    }
+
+
+def create_missing_vocab_tables(connection: Connection, tables: Iterable[str]) -> None:
+    """Create profiles' optional OMOP tables when the source host omits them."""
+    metadata = MetaData(schema="main")
+    selected = set(tables)
+    for model in OMOP_TABLES:
+        if model.__tablename__ in selected:
+            _omop_table(metadata, cast(Table, model.__table__)).create(connection, checkfirst=True)
+
+
+def read_layer_rows(connection: Connection, schema: str, source: SourceInfo) -> DeltaBundle:
+    """Read stored OMOP rows without consulting the original source directory."""
+    metadata = MetaData(schema=schema)
+    values: dict[str, Any] = {}
+    for model in OMOP_TABLES:
+        table = _omop_table(metadata, cast(Table, model.__table__))
+        values[table.name] = tuple(model(**row) for row in connection.execute(select(table)).mappings())
+    return DeltaBundle(source=source, **values)

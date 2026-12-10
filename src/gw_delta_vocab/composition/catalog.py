@@ -2,14 +2,11 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
 
 from sqlalchemy import Connection, String, literal, text
 from sqlalchemy.sql import Select
 from sqlalchemy.sql.elements import quoted_name
 from sqlalchemy.sql.selectable import TableClause
-
-from gw_delta_vocab.composition.plan import TableMode
 
 
 @dataclass(frozen=True)
@@ -32,7 +29,7 @@ class CatalogTable:
     parents: frozenset[str] = frozenset()
 
 
-class DialectOps:
+class DuckDBCatalog:
     @staticmethod
     def attach_read_only(connection: Connection, path: Path, alias: str) -> None:
         quoted_path = literal(str(path), type_=String()).compile(
@@ -85,11 +82,3 @@ class DialectOps:
     def append(connection: Connection, target: TableClause, rows: Select) -> None:
         connection.execute(target.insert().from_select(list(target.c.keys()), rows))
 
-    @staticmethod
-    def create_relation(
-        connection: Connection, target: TableClause, rows: Select, mode: TableMode
-    ) -> None:
-        keyword: Literal["VIEW", "TABLE"] = "VIEW" if mode == "view" else "TABLE"
-        qualified = connection.dialect.identifier_preparer.format_table(target)
-        sql = rows.compile(dialect=connection.dialect, compile_kwargs={"literal_binds": True})
-        connection.exec_driver_sql(f"CREATE {keyword} {qualified} AS {sql}")

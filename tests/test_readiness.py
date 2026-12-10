@@ -33,7 +33,7 @@ connection = "layers_connection"
 [tools.gw_delta_vocab]
 {layer_ref}
 state_schema = "gwdv_custom"
-descriptors_dir = "descriptors"
+profiles_dir = "profiles"
 """
     )
     config_path.chmod(0o600)
@@ -57,11 +57,10 @@ descriptors_dir = "descriptors"
 def test_unconfigured_plugin_stays_alive(tmp_path: Path) -> None:
     state = build_state(tmp_path, configured=False)
 
-    assert state.config.descriptors_dir == "descriptors"
-    assert state.config.descriptors_path == tmp_path / "descriptors"
+    assert state.config.profiles_path == tmp_path / "profiles"
 
     result = plugin.verify_readiness(state)
-    assert result.state is PluginReadinessState.WARNING
+    assert result.state is PluginReadinessState.UNCONFIGURED
     assert not result.configured
 
 
@@ -81,10 +80,11 @@ def test_empty_database_is_ready_and_reader_releases_it(tmp_path: Path) -> None:
     duckdb.connect(str(layer_db)).close()
 
     result = plugin.verify_readiness(state)
-    assert result.ready
+    assert result.state is PluginReadinessState.WARNING
     assert {field.key: field.value for field in result.fields} == {
         "layer_db": "Reachable",
         "installed_layers": "None",
+        "served_profile": "No serve config",
     }
 
     with duckdb.connect(str(layer_db)) as connection:
@@ -98,10 +98,11 @@ def test_empty_database_is_ready_and_reader_releases_it(tmp_path: Path) -> None:
         )
 
     result = plugin.verify_readiness(state)
-    assert result.ready
+    assert result.state is PluginReadinessState.WARNING
     assert {field.key: field.value for field in result.fields} == {
         "layer_db": "Reachable",
         "installed_layers": "A@1.0, Z@1.0",
+        "served_profile": "No serve config",
     }
 
 

@@ -4,43 +4,27 @@ import hashlib
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from groundworkers.plugins import GroundworkersError
 
 from gw_delta_vocab.composition.classification import ClassificationRow
-from gw_delta_vocab.descriptor import Caveat, LayerSection, RelationshipClass
-from gw_delta_vocab.install import InstalledLayer
+from gw_delta_vocab.descriptor import Descriptor
 from gw_delta_vocab.lock import (
     CONTRACT_VERSION,
     HostIdentity,
     LockedLayer,
+    VectorIdentity,
     canonical_json,
 )
+from gw_delta_vocab.model import InstalledLayer
 
 PROVENANCE_VERSION = "1.0"
 DEFAULT_PROFILE = "default"
-
-TableMode = Literal["view", "materialise"]
-
-
-class CompositionDescriptor(BaseModel):
-    """Read the stored fields used by composition, including older descriptors."""
-
-    model_config = ConfigDict(frozen=True)
-
-    layer: LayerSection
-    relationship_classes: dict[str, RelationshipClass] = {}
-    caveats: tuple[Caveat, ...] = ()
-
 
 @dataclass(frozen=True)
 class TableRecipe:
     table: str
     sources: tuple[str, ...]
-    mode: TableMode
-    column_transforms: tuple[tuple[str, str], ...] = ()
-    indexes: tuple[tuple[str, ...], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -56,7 +40,13 @@ class LayerProvenance:
 class DerivedRows:
     concept_layer: tuple[LayerProvenance, ...]
     classification: tuple[ClassificationRow, ...]
-    concept_override: tuple[()] = ()
+
+
+@dataclass(frozen=True)
+class ComposerVersions:
+    graph: str
+    composer: str
+    configurator: str
 
 
 @dataclass(frozen=True)
@@ -67,14 +57,19 @@ class CompositionPlan:
     tables: tuple[TableRecipe, ...]
     derived_rows: DerivedRows
 
-    def profile_hash(self, graph_version: str, classification_sha256: str) -> str:
+    def profile_hash(
+        self, versions: ComposerVersions, classification_sha256: str, vector: VectorIdentity | None,
+    ) -> str:
         inputs = {
             "profile": self.profile,
             "host": asdict(self.host),
             "layers": [asdict(layer) for layer in self.layers],
-            "table_modes": {recipe.table: recipe.mode for recipe in self.tables},
-            "omop_graph_version": graph_version,
+            "tables": [recipe.table for recipe in self.tables],
+            "composer_version": versions.composer,
+            "configurator_version": versions.configurator,
+            "omop_graph_version": versions.graph,
             "classification_sha256": classification_sha256,
+            "vector": asdict(vector) if vector else None,
             "lock_contract_version": CONTRACT_VERSION,
             "provenance_contract_version": PROVENANCE_VERSION,
         }
@@ -93,6 +88,10 @@ class ProfileTarget:
         return self.profile_hash[:16]
 
     @property
+    def vector_path(self) -> Path:
+        return self.path.with_suffix(".vectors.duckdb")
+
+    @property
     def lock_path(self) -> Path:
         return self.path.with_suffix(".vocab.lock.json")
 
@@ -100,27 +99,24 @@ class ProfileTarget:
 def build_plan(
     profile: str,
     installed_layers: Sequence[InstalledLayer],
-    descriptors: Mapping[tuple[str, str], CompositionDescriptor],
+    descriptors: Mapping[tuple[str, str], Descriptor],
     host_identity: HostIdentity,
-    table_modes: Mapping[str, TableMode],
+    tables: Sequence[str],
     *,
     relationship_names: Mapping[str, str] | None = None,
 ) -> CompositionPlan:
-    if profile != DEFAULT_PROFILE:
-        raise ValueError("M4 supports only the default profile.")
     names = relationship_names or {}
     locked = []
     provenance = []
     classification = []
-    for record in sorted(installed_layers, key=lambda layer: layer.key):
+    for record in installed_layers:
         descriptor = descriptors[record.key]
         role = descriptor.layer.default_role
         if role != "standard":
-            raise ValueError(f"M4-ROLE: {record.label} has role {role!r}. M4 requires 'standard'.")
+            raise GroundworkersError("INVALID_INPUT", f"{record.label} has role {role!r}. Compose requires the standard role.", target="profile")
         locked.append(
             LockedLayer(
                 *record.key, role, record.bundle_sha256, record.descriptor_sha256,
-                record.ancestry_sha256,
             )
         )
         caveats = tuple(
@@ -131,12 +127,12 @@ def build_plan(
         provenance.append(LayerProvenance(record.schema_name, *record.key, role, caveats))
         for rid, spec in sorted(descriptor.relationship_classes.items()):
             if rid not in names:
-                raise ValueError(f"M4-CLASS-NAME: layer relationship {rid!r} is missing.")
-            classification.append(ClassificationRow(rid, names[rid], spec.kind, spec.subkind, spec.direction))
+                raise GroundworkersError("INVALID_INPUT", f"layer relationship {rid!r} is missing.", target="profile")
+            classification.append(ClassificationRow(rid, names[rid], spec.kind, spec.subkind, spec.direction, spec.generalises))
 
     sources = ("base", *(row.schema for row in provenance))
     recipes = tuple(
-        TableRecipe(name, sources, mode) for name, mode in sorted(table_modes.items())
+        TableRecipe(name, sources) for name in sorted(tables) if name != "concept_ancestor"
     )
     return CompositionPlan(
         profile, host_identity, tuple(locked), recipes,

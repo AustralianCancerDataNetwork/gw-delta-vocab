@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import date
-from itertools import chain
 from math import isfinite
 from pathlib import Path
 from typing import Any, Literal, TextIO
@@ -18,21 +16,18 @@ from omop_alchemy.cdm.model.flags import (
     InvalidReasonFlag,
     StandardConceptFlag,
 )
-from omop_alchemy.cdm.model.vocabulary import (
-    Concept,
-    Concept_Ancestor,
-    Concept_Class,
-    Concept_Relationship,
-    Concept_Synonym,
-    Domain,
-    Drug_Strength,
-    Relationship,
-    Vocabulary,
-)
 from omop_alchemy.cdm.specification import FIELD_LEVEL_CSV
+from orm_loader.loaders.readers.detection import (
+    infer_delim,
+    infer_encoding,
+    resolve_quote_mode,
+)
 
 from gw_delta_vocab.adapters.base import LayoutNotRecognised
+from gw_delta_vocab.files import sha256_file
+from gw_delta_vocab.findings import FindingCode
 from gw_delta_vocab.model import (
+    RELEASE_MODELS,
     DeltaBundle,
     Finding,
     ProvenanceRow,
@@ -84,13 +79,6 @@ def _cols(*pairs: tuple[str, Parser]) -> tuple[_Column, ...]:
     return tuple(_Column(name, parse) for name, parse in pairs)
 
 
-_MODELS = {
-    model.__tablename__: model
-    for model in (
-        Vocabulary, Concept_Class, Domain, Concept, Relationship,
-        Concept_Relationship, Concept_Ancestor, Concept_Synonym, Drug_Strength,
-    )
-}
 # Tables a release may not ship yet. source_to_concept_map: omop-alchemy 3.0.x adds non-CDM
 # columns to it (start_date NOT NULL via DatedEvent), so its rows cannot be stored or composed.
 # Drop this entry once omop-alchemy ships its schema fix.
@@ -100,7 +88,7 @@ _UNSUPPORTED_TABLES = {
         "Express source codes as non-standard concepts with 'Maps to' relationships."
     ),
 }
-_TABLE_FILES = {f"{table}{suffix}.csv" for table in _MODELS for suffix in ("", "_delta")}
+_TABLE_FILES = {f"{table}{suffix}.csv" for table in RELEASE_MODELS for suffix in ("", "_delta")}
 _FLAG_TYPES = {
     "standard_concept": StandardConceptFlag,
     "invalid_reason": InvalidReasonFlag,
@@ -143,7 +131,7 @@ def _cdm_column(field: dict[str, str]) -> _Column:
 
 
 def _cdm_columns() -> dict[str, list[_Column]]:
-    columns: dict[str, list[_Column]] = {table: [] for table in _MODELS}
+    columns: dict[str, list[_Column]] = {table: [] for table in RELEASE_MODELS}
     with FIELD_LEVEL_CSV.open("r", encoding="utf-8-sig") as stream:
         for field in csv.DictReader(stream):
             table = field["cdmTableName"].lower()
@@ -181,29 +169,24 @@ def _manifest_text(manifest: dict[str, Any] | None, key: str) -> str | None:
     return str(value) if value not in (None, "") else None
 
 
-def sha256_file(path: Path) -> str:
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def _csv_reader(stream: TextIO):
-    header = stream.readline()
-    delimiter = "\t" if "\t" in header else ","
-    return csv.reader(chain((header,), stream), delimiter=delimiter)
+def _csv_reader(path: Path, stream: TextIO):
+    delimiter = infer_delim(path)
+    quote_mode = resolve_quote_mode("by_delimiter", delimiter)
+    return csv.reader(stream, delimiter=delimiter, quoting=csv.QUOTE_NONE if quote_mode == "literal" else csv.QUOTE_MINIMAL)
 
 
 def _records(path: Path) -> Iterator[tuple[int, list[str]]]:
-    """Yield ``(line_number, cells)`` for each data record; line 1 is the header."""
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        reader = _csv_reader(stream)
+    """Yield the source line and cells of each data row."""
+    with path.open(encoding=infer_encoding(path)["encoding"] or "utf-8-sig", newline="") as stream:
+        reader = _csv_reader(path, stream)
         next(reader, None)
         for cells in reader:
             yield reader.line_num, cells
 
 
 def _header(path: Path) -> list[str]:
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        return next(_csv_reader(stream), [])
+    with path.open(encoding=infer_encoding(path)["encoding"] or "utf-8-sig", newline="") as stream:
+        return next(_csv_reader(path, stream), [])
 
 
 class _Intake:
@@ -220,13 +203,13 @@ class _Intake:
                 name = path.name.lower()
                 if name in self.files:
                     self.add(
-                        "A-FILE-AMBIGUOUS", Severity.ERROR, "release", name,
+                        "FILE_AMBIGUOUS", Severity.ERROR, "release", name,
                         f"Multiple files match {name} when case is ignored.",
                     )
                 else:
                     self.files[name] = path
 
-    def add(self, code: str, severity: Severity, table: str, key: str, message: str) -> None:
+    def add(self, code: FindingCode, severity: Severity, table: str, key: str, message: str) -> None:
         self.findings.append(Finding(code, severity, table, key, message))
 
     def path(self, file_name: str) -> Path | None:
@@ -240,14 +223,14 @@ class _Intake:
         header = [name.strip().lower() for name in _header(path)]
         if {"row_change_type", "attribute_modified"} & set(header):
             self.add(
-                "A-PATCH-FORMAT", Severity.ERROR, table, path.name,
+                "PATCH_FORMAT_UNSUPPORTED", Severity.ERROR, table, path.name,
                 "This file contains Athena release patch operations. Supply OMOP table rows.",
             )
             self.row_counts[path.name] = sum(1 for _ in _records(path))
             return None
         if len(header) != len(set(header)):
             self.add(
-                "A-COLUMN-DUPLICATE", Severity.ERROR, table, path.name,
+                "COLUMN_DUPLICATE", Severity.ERROR, table, path.name,
                 "Column names must be unique when case is ignored.",
             )
             self.row_counts[path.name] = sum(1 for _ in _records(path))
@@ -256,7 +239,7 @@ class _Intake:
         missing = [name for name in wanted if name not in header]
         if missing:
             self.add(
-                "A-COLUMN-MISSING",
+                "COLUMN_MISSING",
                 Severity.ERROR,
                 table,
                 path.name,
@@ -267,8 +250,8 @@ class _Intake:
         extra = [name for name in header if name not in wanted]
         if extra:
             self.add(
-                "A-COLUMN-EXTRA",
-                Severity.WARN,
+                "COLUMN_UNEXPECTED",
+                Severity.WARNING,
                 table,
                 path.name,
                 f"{path.name} has column(s) this layout does not read: {', '.join(extra)}.",
@@ -291,10 +274,10 @@ class _Intake:
             except ValueError as exc:
                 problems += 1
                 if problems <= MAX_PARSE_FINDINGS_PER_FILE:
-                    self.add("A-PARSE", Severity.ERROR, table, f"{path.name}:{line}", str(exc))
+                    self.add("ROW_UNPARSEABLE", Severity.ERROR, table, f"{path.name}:{line}", str(exc))
         if problems > MAX_PARSE_FINDINGS_PER_FILE:
             self.add(
-                "A-PARSE",
+                "ROW_UNPARSEABLE",
                 Severity.ERROR,
                 table,
                 path.name,
@@ -362,14 +345,14 @@ class OmopDeltaAdapter:
     def _read_tables(intake: _Intake) -> dict[str, tuple[Any, ...] | None]:
         columns = _cdm_columns()
         tables: dict[str, tuple[Any, ...] | None] = {}
-        for table, model in _MODELS.items():
+        for table, model in RELEASE_MODELS.items():
             files = [
                 path for suffix in ("", "_delta")
                 if (path := intake.path(f"{table}{suffix}.csv")) is not None
             ]
             if len(files) > 1:
                 intake.add(
-                    "A-FILE-AMBIGUOUS", Severity.ERROR, table, table,
+                    "FILE_AMBIGUOUS", Severity.ERROR, table, table,
                     "Supply one file per OMOP table.",
                 )
             if len(files) != 1:
@@ -380,7 +363,7 @@ class OmopDeltaAdapter:
         for table, message in _UNSUPPORTED_TABLES.items():
             for suffix in ("", "_delta"):
                 if (path := intake.path(f"{table}{suffix}.csv")) is not None:
-                    intake.add("A-TABLE-UNSUPPORTED", Severity.ERROR, table, path.name, message)
+                    intake.add("TABLE_UNSUPPORTED", Severity.ERROR, table, path.name, message)
         return tables
 
     @staticmethod
@@ -408,11 +391,11 @@ class OmopDeltaAdapter:
         try:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            intake.add("A-MANIFEST", Severity.ERROR, "manifest", MANIFEST, f"Unreadable: {exc}.")
+            intake.add("MANIFEST_INVALID", Severity.ERROR, "manifest", MANIFEST, f"Unreadable: {exc}.")
             return None
         if not isinstance(manifest, dict) or not isinstance(manifest.get("files"), dict):
             intake.add(
-                "A-MANIFEST",
+                "MANIFEST_INVALID",
                 Severity.ERROR,
                 "manifest",
                 MANIFEST,
@@ -433,7 +416,7 @@ class OmopDeltaAdapter:
         for consumed in sorted(intake.hashes):
             if consumed.lower() != MANIFEST and consumed.lower() not in listed:
                 intake.add(
-                    "A-UNLISTED",
+                    "FILE_UNLISTED",
                     Severity.ERROR,
                     "manifest",
                     consumed,
@@ -443,7 +426,7 @@ class OmopDeltaAdapter:
             file_path = intake.path(name)
             if file_path is None:
                 intake.add(
-                    "A-FILE-MISSING",
+                    "FILE_MISSING",
                     Severity.ERROR,
                     "manifest",
                     name,
@@ -455,7 +438,7 @@ class OmopDeltaAdapter:
             actual_hash = intake.hashes.get(file_path.name) or sha256_file(file_path)
             if expected_hash != actual_hash:
                 intake.add(
-                    "A-CHECKSUM",
+                    "CHECKSUM_MISMATCH",
                     Severity.ERROR,
                     "manifest",
                     name,
@@ -466,7 +449,7 @@ class OmopDeltaAdapter:
                 actual_rows = sum(1 for _ in _records(file_path))
             if type(expected_rows) is not int or expected_rows != actual_rows:
                 intake.add(
-                    "A-ROWCOUNT",
+                    "ROW_COUNT_MISMATCH",
                     Severity.ERROR,
                     "manifest",
                     name,
@@ -485,7 +468,7 @@ class OmopDeltaAdapter:
             or not all(isinstance(name, str) and name for name in load_order)
         ):
             intake.add(
-                "A-LOAD-ORDER",
+                "LOAD_ORDER_INVALID",
                 Severity.ERROR,
                 "manifest",
                 "load_order",
@@ -499,7 +482,7 @@ class OmopDeltaAdapter:
             file_path = intake.path(name)
             if file_path is None:
                 intake.add(
-                    "A-FILE-MISSING",
+                    "FILE_MISSING",
                     Severity.ERROR,
                     "manifest",
                     name,
@@ -507,7 +490,7 @@ class OmopDeltaAdapter:
                 )
             elif file_path.name not in intake.hashes:  # a read file is reported as unlisted already
                 intake.add(
-                    "A-UNLISTED",
+                    "FILE_UNLISTED",
                     Severity.ERROR,
                     "manifest",
                     name,

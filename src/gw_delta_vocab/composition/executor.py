@@ -1,28 +1,24 @@
 """Append or render the plan's vocabulary tables through SQLAlchemy Core."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
 from typing import cast
 
+from groundworkers.plugins import GroundworkersError
 from sqlalchemy import (
-    Column,
     Connection,
-    Index,
-    MetaData,
     Table,
     and_,
     column,
     or_,
     select,
     table,
-    union_all,
 )
 from sqlalchemy.sql import FromClause, Select
 from sqlalchemy.sql.selectable import TableClause
 
 from gw_delta_vocab.adapters.layer_tables import HOST_ONLY_TABLES, OMOP_TABLES
-from gw_delta_vocab.composition.dialect import CatalogTable, DialectOps, Location
+from gw_delta_vocab.composition.catalog import CatalogTable, DuckDBCatalog, Location
 from gw_delta_vocab.composition.plan import CompositionPlan, TableRecipe
 from gw_delta_vocab.model import Finding, Severity
 
@@ -33,17 +29,11 @@ OMOP_KEYS = {
 OMOP_KEYS["source_to_concept_map"] += ("target_concept_id",)
 
 
-@dataclass(frozen=True)
-class BaseHandle:
-    location: Location
-    in_place: bool
-
-
 class ProfileOverrideError(ValueError):
     def __init__(self, table_name: str, key: tuple) -> None:
         self.finding = Finding(
-            "M4-OVERRIDE", Severity.ERROR, table_name, str(key),
-            "The key already exists with different values. M4 cannot apply overrides.",
+            "PROFILE_KEY_CONFLICT", Severity.ERROR, table_name, str(key),
+            "The profile already has this key with different values.",
         )
         super().__init__(f"{self.finding.code} {table_name}:{key}: {self.finding.message}")
 
@@ -83,32 +73,30 @@ def _ordered_tables(
     try:
         return tuple(TopologicalSorter(dependencies).static_order())
     except CycleError as exc:
-        raise ValueError(f"M4-FK-CYCLE: cannot append with the host's foreign keys: {exc.args[1]}") from exc
+        raise GroundworkersError("INVALID_INPUT", f"cannot append with the host's foreign keys: {exc.args[1]}", target="profile") from exc
 
 
 class Executor:
-    def __init__(self, ops: DialectOps) -> None:
+    def __init__(self, ops: DuckDBCatalog) -> None:
         self.ops = ops
 
     def execute(
         self,
         connection: Connection,
         plan: CompositionPlan,
-        base: BaseHandle,
         target: Location,
         layers: dict[str, Location],
     ) -> None:
-        locations = {"base": base.location, **layers}
+        locations = {"base": target, **layers}
         catalogs = {name: self.ops.tables(connection, loc) for name, loc in locations.items()}
         recipes = {recipe.table: recipe for recipe in plan.tables}
         for name in _ordered_tables(plan.tables, catalogs["base"]):
-            self._execute_table(connection, recipes[name], base, target, locations, catalogs)
+            self._execute_table(connection, recipes[name], target, locations, catalogs)
 
     def _execute_table(
         self,
         connection: Connection,
         recipe: TableRecipe,
-        base: BaseHandle,
         target: Location,
         locations: dict[str, Location],
         catalogs: dict[str, dict[str, CatalogTable]],
@@ -116,35 +104,15 @@ class Executor:
         name = recipe.table
         definition = catalogs["base"][name]
         fields = definition.columns
-        key = definition.key or OMOP_KEYS[name]
+        key = OMOP_KEYS[name] or definition.key
         destination = vocabulary_relation(connection, name, fields, target)
-        if base.in_place and recipe.mode != "materialise":
-            raise ValueError(f"M4-MODE: {name} must be materialised in place.")
-        if recipe.column_transforms:
-            raise ValueError(f"M4-ROLE: column transforms are unavailable for {name}.")
-
         sources = tuple(
             vocabulary_relation(connection, name, fields, locations[source])
             for source in recipe.sources[1:]
             if _has_columns(name, source, fields, catalogs[source])
         )
-        if base.in_place:
-            for candidate in sources:
-                self.ops.append(connection, destination, _new_rows(connection, candidate, destination, key))
-        else:
-            base_table = vocabulary_relation(connection, name, fields, base.location)
-            rows = select(base_table)
-            for candidate in sources:
-                previous = rows.subquery()
-                rows = select(union_all(rows, _new_rows(connection, candidate, previous, key)).subquery())
-            self.ops.create_relation(connection, destination, rows, recipe.mode)
-
-        if recipe.mode == "materialise":
-            for fields in recipe.indexes:
-                index_table = Table(
-                    name, MetaData(), *(Column(field) for field in fields), schema=target.schema
-                )
-                Index(f"ix_{name}_{'_'.join(fields)}", *index_table.c).create(connection)
+        for candidate in sources:
+            self.ops.append(connection, destination, _new_rows(connection, candidate, destination, key))
 
 
 def _has_columns(
@@ -154,5 +122,5 @@ def _has_columns(
     if definition is None:
         return False
     if set(definition.columns) != set(columns):
-        raise ValueError(f"M4-COLUMNS: {source}.{table_name} differs from the host column set.")
+        raise GroundworkersError("INVALID_INPUT", f"{source}.{table_name} differs from the host column set.", target="profile")
     return True

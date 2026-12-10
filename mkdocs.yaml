@@ -1,0 +1,48 @@
+site_name: gw-delta-vocab
+site_description: Build OMOP vocabulary profiles and serve them with Groundworkers
+repo_url: https://github.com/AustralianCancerDataNetwork/gw-delta-vocab
+repo_name: gw-delta-vocab
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.path
+    - navigation.top
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: light-blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Understand vocabulary profiles: concepts.md
+  - Guides:
+      - Build your first profile: usage/first-profile.md
+      - Describe a release: usage/authoring.md
+      - Operate a profile: usage/operate.md
+  - Reference:
+      - Commands: reference/cli.md
+      - Findings: reference/findings.md
+  - Development:
+      - Tests and contracts: development/testing.md
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences

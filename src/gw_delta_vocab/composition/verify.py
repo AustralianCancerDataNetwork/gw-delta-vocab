@@ -5,12 +5,13 @@ import json
 import sys
 from pathlib import Path
 
+from omop_graph.extensions.relationship_classification import load_relationship_mapping
 from sqlalchemy import text
 
 from gw_delta_vocab.adapters.host import open_host_config
 from gw_delta_vocab.adapters.layer_db import duckdb_file
-from gw_delta_vocab.adapters.omop_delta import sha256_file
 from gw_delta_vocab.composition.plan import PROVENANCE_VERSION
+from gw_delta_vocab.files import sha256_file
 
 
 def check_profile(file: Path, lock_path: Path, mapping_path: Path) -> None:
@@ -37,12 +38,14 @@ def check_profile(file: Path, lock_path: Path, mapping_path: Path) -> None:
         if missing is not None:
             raise ValueError(f"Layer concept {missing} is missing from the routed concept table.")
 
-        actual = set(session.execute(text(
-            "SELECT relationship_id, predicate_kind, predicate_subkind, direction "
-            "FROM main.relationship_mapping"
-        )).tuples())
+        actual = {
+            (row.relationship_id, row.predicate_kind.value, row.predicate_subkind,
+             row.direction.value if row.direction is not None else None, row.generalises)
+            for row in load_relationship_mapping(session).values()
+        }
         expected = {
-            (row["r_id"], row["class"], row["subclass"], row["direction"] or None)
+            (row["r_id"], row["class"], row["subclass"], row["direction"] or None,
+             row["generalises"].lower() == "true")
             for row in mappings
         }
         if missing_mappings := expected - actual:

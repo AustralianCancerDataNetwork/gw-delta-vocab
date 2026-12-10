@@ -1,14 +1,33 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Vocabulary lock",
-  "contract_version": "1.0",
+  "contract_version": "2.0",
   "type": "object",
   "additionalProperties": false,
-  "required": ["contract_version", "profile", "profile_hash", "host", "layers", "classification_sha256"],
+  "required": [
+    "contract_version", "profile", "profile_hash", "host", "layers", "classification_sha256",
+    "composer_version", "configurator_version", "graph_version", "ancestry_sha256",
+    "vector", "standard_layer_concepts", "missing_embeddings"
+  ],
   "properties": {
-    "contract_version": {"const": "1.0"},
+    "contract_version": {"const": "2.0"},
     "profile": {"$ref": "#/$defs/identifier"},
     "profile_hash": {"$ref": "#/$defs/sha256"},
+    "host": {"$ref": "#/$defs/host"},
+    "layers": {"type": "array", "items": {"$ref": "#/$defs/layer"}},
+    "classification_sha256": {"$ref": "#/$defs/sha256"},
+    "composer_version": {"$ref": "#/$defs/identifier"},
+    "configurator_version": {"$ref": "#/$defs/identifier"},
+    "graph_version": {"$ref": "#/$defs/identifier"},
+    "ancestry_sha256": {"$ref": "#/$defs/sha256"},
+    "standard_layer_concepts": {"type": "integer", "minimum": 0},
+    "missing_embeddings": {"type": "integer", "minimum": 0},
+    "vector": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/vector"}]},
+    "hold": {"$ref": "#/$defs/hold"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64},
     "host": {
       "type": "object",
       "additionalProperties": false,
@@ -18,23 +37,30 @@
         "cdm_file_sha256": {"$ref": "#/$defs/sha256"}
       }
     },
-    "layers": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["id", "version", "role", "bundle_sha256", "descriptor_sha256", "ancestry_sha256"],
-        "properties": {
-          "id": {"$ref": "#/$defs/identifier"},
-          "version": {"$ref": "#/$defs/identifier"},
-          "role": {"$ref": "#/$defs/identifier"},
-          "bundle_sha256": {"$ref": "#/$defs/sha256"},
-          "descriptor_sha256": {"$ref": "#/$defs/sha256"},
-          "ancestry_sha256": {"$ref": "#/$defs/sha256"}
-        }
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "role", "bundle_sha256", "descriptor_sha256"],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "version": {"$ref": "#/$defs/identifier"},
+        "role": {"$ref": "#/$defs/identifier"},
+        "bundle_sha256": {"$ref": "#/$defs/sha256"},
+        "descriptor_sha256": {"$ref": "#/$defs/sha256"}
       }
     },
-    "classification_sha256": {"$ref": "#/$defs/sha256"},
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "provider", "dimensions", "document_prefix_sha256", "store_sha256"],
+      "properties": {
+        "model": {"$ref": "#/$defs/identifier"},
+        "provider": {"$ref": "#/$defs/identifier"},
+        "dimensions": {"type": ["null", "integer"], "minimum": 1},
+        "document_prefix_sha256": {"$ref": "#/$defs/sha256"},
+        "store_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
     "hold": {
       "type": "object",
       "additionalProperties": false,
@@ -44,9 +70,5 @@
         "hold_id": {"$ref": "#/$defs/identifier"}
       }
     }
-  },
-  "$defs": {
-    "identifier": {"type": "string", "minLength": 1},
-    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
   }
 }
