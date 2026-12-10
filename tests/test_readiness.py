@@ -24,7 +24,7 @@ def build_state(tmp_path: Path, *, configured: bool):
         f"""
 [connections.layers_connection]
 dialect = "duckdb"
-database_name = "{layer_db}"
+database_name = "{layer_db.as_posix()}"
 
 [databases.layers]
 kind = "cdm"
