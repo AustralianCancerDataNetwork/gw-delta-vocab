@@ -5,14 +5,15 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import ClassVar
 
-from groundworkers.application.setup.maintenance_runs import (
+from groundworkers.plugins import (
     Command,
     CommandPlan,
     CommandStep,
-)
-from groundworkers.plugins import (
+    GroundworkersError,
     PluginContext,
+    PluginLintDiagnostic,
     PluginLintReport,
+    PluginLintSeverity,
     PluginReadinessResult,
     PluginSetupStep,
 )
@@ -21,6 +22,7 @@ from oa_configurator import PackageConfigBase, ResolvedCDMDatabase
 from gw_delta_vocab.adapters import LayerRegistry
 from gw_delta_vocab.config import GwDeltaVocabConfig
 from gw_delta_vocab.service import GwDeltaVocabService
+from gw_delta_vocab.serving import served_hash
 
 
 def _compose_plan(_values: Mapping[str, object], config_path: str) -> CommandPlan:
@@ -63,14 +65,29 @@ class GwDeltaVocabPlugin:
                 raise TypeError("layer_db must reference a CDM database entry.")
             registry = LayerRegistry(database, config.state_schema)
 
-        return GwDeltaVocabState(config, GwDeltaVocabService(registry))
+        try:
+            loaded = served_hash(config._config_path)
+        except OSError:
+            loaded = None
+        return GwDeltaVocabState(config, GwDeltaVocabService(registry, config, loaded))
 
     def register(self, server: object, state: object) -> None:
         """Leave the Groundworkers tool registry untouched."""
 
     def lint_config(self, config: PackageConfigBase | None) -> PluginLintReport:
-        """Enable the host's schema and reference checks during lint-plugins."""
-        return PluginLintReport(plugin=self.name)
+        """Check profile paths that the plugin can resolve from its own config."""
+        diagnostics = []
+        if isinstance(config, GwDeltaVocabConfig):
+            from gw_delta_vocab.composition.swap import check_serve_path
+
+            try:
+                if config.serve_path is not None:
+                    check_serve_path(config.serve_path, config._config_path)
+            except GroundworkersError as exc:
+                diagnostics.append(PluginLintDiagnostic(
+                    "INVALID_SERVE_CONFIG", PluginLintSeverity.ERROR, str(exc), "serve_config"
+                ))
+        return PluginLintReport(plugin=self.name, diagnostics=tuple(diagnostics))
 
     def verify_readiness(self, state: object) -> PluginReadinessResult:
         if not isinstance(state, GwDeltaVocabState):

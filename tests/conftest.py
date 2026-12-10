@@ -1,50 +1,87 @@
-"""Shared fixtures. Live tests run only with ``--live --live-config=<stack.toml>``."""
+"""Shared fixtures for release validation against a real DuckDB query path."""
 
-from __future__ import annotations
-
+import os
+import subprocess
+import sysconfig
 from pathlib import Path
 
 import pytest
 
-from gw_delta_vocab.adapters.host import SnapshotHostVocabView
+from gw_delta_vocab.adapters.host import open_host_view
 from gw_delta_vocab.adapters.omop_delta import OmopDeltaAdapter
-from gw_delta_vocab.descriptor import LoadedDescriptor, load_descriptor
-from gw_delta_vocab.model import DeltaBundle
+from gw_delta_vocab.descriptor import load_descriptor
+from support.host import create_host
 
-PLUGIN_ROOT = Path(__file__).resolve().parents[1]
-GBHI_RELEASE = PLUGIN_ROOT.parents[2] / "data/delta/GBHI Resources/GBHI Ontology/GBHI-2.1"
-GBHI_DESCRIPTOR = GBHI_RELEASE.with_name(f"{GBHI_RELEASE.name}.delta.toml")
-HOST_SNAPSHOT = Path(__file__).parent / "fixtures/host/datathon-gbhi-2.1.host.json"
-
-
-def pytest_addoption(parser: pytest.Parser) -> None:
-    parser.addoption("--live", action="store_true", help="Run tests against a live host.")
-    parser.addoption("--live-config", help="Stack config for --live tests.")
-
-
-def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    if config.getoption("--live"):
-        return
-    skip = pytest.mark.skip(reason="needs --live")
-    for item in items:
-        if "live" in item.keywords:
-            item.add_marker(skip)
+FIXTURES = Path(__file__).parent / "fixtures"
+EXAMPLE_RELEASE = FIXTURES / "example-release"
+EXAMPLE_DESCRIPTOR = FIXTURES / "example.delta.toml"
 
 
 @pytest.fixture(scope="session")
-def gbhi_bundle() -> DeltaBundle:
-    if not GBHI_RELEASE.is_dir():
-        pytest.skip("The GBHI 2.1 release is not beside this plugin.")
-    return OmopDeltaAdapter().load(GBHI_RELEASE)
+def example_bundle():
+    return OmopDeltaAdapter().load(EXAMPLE_RELEASE)
 
 
 @pytest.fixture(scope="session")
-def gbhi_descriptor() -> LoadedDescriptor:
-    if not GBHI_RELEASE.is_dir():
-        pytest.skip("The GBHI 2.1 release and its descriptor are unavailable.")
-    return load_descriptor(GBHI_DESCRIPTOR)
+def example_descriptor():
+    return load_descriptor(EXAMPLE_DESCRIPTOR)
+
+
+def make_stack(directory, *, layers=("TST",), seed=None, served=False, baseline=False):
+    directory.mkdir(exist_ok=True)
+    database = directory / "host.duckdb"
+    path = directory / "build.toml"
+    create_host(database, **(seed or {}))
+    layer_list = ", ".join(f'"{value}"' for value in layers)
+    serve = 'serve_config = "serve.toml"' if served else ""
+    path.write_text(f"""
+[tools.groundworkers]
+cdm_db = "host"
+
+[tools.omop_graph]
+cdm_db = "host"
+
+[connections.host]
+dialect = "duckdb"
+database_name = "{database.as_posix()}"
+
+[connections.layers]
+dialect = "duckdb"
+database_name = "{(directory / 'layers.duckdb').as_posix()}"
+
+[databases.host]
+kind = "cdm"
+connection = "host"
+
+[databases.layers]
+kind = "cdm"
+connection = "layers"
+
+[tools.gw_delta_vocab]
+layer_db = "layers"
+profiles_dir = "profiles"
+{serve}
+
+[tools.gw_delta_vocab.profiles.default]
+layers = [{layer_list}]
+""", encoding="utf-8")
+    path.chmod(0o600)
+    if baseline:
+        result = subprocess.run(
+            (str(Path(sysconfig.get_path("scripts")) / ("omop-config.exe" if os.name == "nt" else "omop-config")),
+             "acknowledge-schema-migration", "--database", "host", "--reason", "test fixture"),
+            env=os.environ | {"OA_CONFIG_PATH": str(path)}, capture_output=True, text=True, check=False,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+    return path
 
 
 @pytest.fixture(scope="session")
-def host() -> SnapshotHostVocabView:
-    return SnapshotHostVocabView.from_file(HOST_SNAPSHOT)
+def stack_path(tmp_path_factory):
+    return make_stack(tmp_path_factory.mktemp("host-stack"))
+
+
+@pytest.fixture
+def host(stack_path):
+    with open_host_view(stack_path) as reader:
+        yield reader

@@ -1,0 +1,41 @@
+{
+  "vocabulary_id": "EXAMPLE",
+  "release": "1.0",
+  "load_order": [
+    "VOCABULARY_delta.csv",
+    "CONCEPT_CLASS_delta.csv",
+    "RELATIONSHIP_delta.csv",
+    "CONCEPT_delta.csv",
+    "CONCEPT_RELATIONSHIP_delta.csv"
+  ],
+  "files": {
+    "VOCABULARY_delta.csv": {
+      "rows": 1,
+      "sha256": "3d6462430c3343a796c81f637948be951b77b20b767d304d3ac6c744a2569b26"
+    },
+    "CONCEPT_CLASS_delta.csv": {
+      "rows": 1,
+      "sha256": "329c02a93495fe674f0efdf9dc802d1bb1c7336097799e4475fd6e27c88b2f21"
+    },
+    "RELATIONSHIP_delta.csv": {
+      "rows": 2,
+      "sha256": "6ea4aca6cdd9076c41be3d6c130dfe08e53f7180866f0b349b5894d5bae9bee4"
+    },
+    "CONCEPT_delta.csv": {
+      "rows": 9,
+      "sha256": "a38eef558919da8e0fda61a3d53281ae4f8b1247ebf0ba9d1d413cfc9c08a3e4"
+    },
+    "CONCEPT_RELATIONSHIP_delta.csv": {
+      "rows": 12,
+      "sha256": "08016377eea73ff08be08e2fd8a1937406745ef2ddb1a462a4b6f5af252556de"
+    },
+    "concept_metadata.csv": {
+      "rows": 1,
+      "sha256": "9af75bf84a5c4874925f012194f6397a780c8f8ecab1e844dca564abfb20d511"
+    },
+    "relationship_metadata.csv": {
+      "rows": 1,
+      "sha256": "94607e7e1b14b05e53e5ccec2e85ea1680743ee0fe71304cbf85c14ac37b6e81"
+    }
+  }
+}

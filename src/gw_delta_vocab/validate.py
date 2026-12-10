@@ -1,39 +1,42 @@
 """Validate a delta bundle against its descriptor, the host and installed layers.
 
 ``validate`` is a pure function of its inputs: all host access goes through the
-``HostVocabView`` it is given.
+``HostVocabulary`` it is given.
 """
 
 from __future__ import annotations
 
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from typing import Any
 
+from omop_alchemy.cdm.model.flags import InvalidReasonFlag, normalised_flag
 from omop_alchemy.cdm.model.vocabulary import Concept, Concept_Relationship
 from sqlalchemy import inspect
 
-from gw_delta_vocab.adapters.host import HostConcept, HostVocabView
-from gw_delta_vocab.ancestry import Ancestry, build_ancestry, hierarchy_directions
+from gw_delta_vocab.adapters.host import HostVocabulary
+from gw_delta_vocab.ancestry import build_profile_ancestry, hierarchy_directions
 from gw_delta_vocab.closure import (
     HierarchyBuildError,
-    StructureRow,
     build_structure_closure,
 )
 from gw_delta_vocab.descriptor import Descriptor, OverrideType
+from gw_delta_vocab.findings import FindingCode
 from gw_delta_vocab.model import (
     CUSTOM_CONCEPT_FLOOR,
     DeltaBundle,
     Finding,
     Severity,
 )
+from gw_delta_vocab.ownership import Ownership
+from gw_delta_vocab.references import reference_ids
 from gw_delta_vocab.reserved import KnownLayer, ReservedBlock, load_reserved_blocks
 
 #: Host metadata rows a layer may not redefine; touching one is a ``metadata`` override.
 HOST_METADATA_VOCABULARY_IDS = frozenset({"None"})
 MAPS_TO = "Maps to"
-_SEVERITY_RANK = {Severity.ERROR: 0, Severity.WARN: 1, Severity.INFO: 2}
+_SEVERITY_RANK = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
 
 
 @dataclass(frozen=True)
@@ -43,8 +46,6 @@ class ValidationReport:
     host_vocabulary_version: str
     bundle_sha256: str
     findings: tuple[Finding, ...]
-    ancestry: Ancestry | None = field(default=None, repr=False, compare=False)
-    structure: tuple[StructureRow, ...] = field(default=(), repr=False, compare=False)
 
     def count(self, severity: Severity) -> int:
         return sum(1 for finding in self.findings if finding.severity is severity)
@@ -83,10 +84,11 @@ def _finding_order(finding: Finding) -> tuple[int, str, str, str]:
 def validate(
     bundle: DeltaBundle,
     descriptor: Descriptor,
-    host: HostVocabView,
+    host: HostVocabulary,
     known_layers: Sequence[KnownLayer] = (),
     reserved_ranges: Sequence[ReservedBlock] | None = None,
 ) -> ValidationReport:
+    """Check release content and hierarchy against the current vocabulary."""
     blocks = load_reserved_blocks() if reserved_ranges is None else tuple(reserved_ranges)
     run = _Run(bundle, descriptor, host, tuple(known_layers), tuple(blocks))
     findings = run.execute()
@@ -98,32 +100,28 @@ def validate(
         findings=tuple(sorted(findings, key=_finding_order)),
     )
 
-    return _validate_graphs(report, run) if report.ok else report
+    return _validate_graphs(report, run)
 
 
 def _validate_graphs(report: ValidationReport, run: _Run) -> ValidationReport:
+    findings = list(report.findings)
     try:
-        ancestry = build_ancestry(
-            run.bundle, run.d, run.host, foreign_concepts=run.other_layer_concepts
+        ancestry = build_profile_ancestry(
+            ((run.bundle, run.d),), run.host, host_concepts=run.host_concepts,
+            ownership=run.ownership, foreign_concepts=run.other_layer_concepts,
+            derive_rows=False,
         )
     except HierarchyBuildError as exc:
-        report = report.with_finding(
-            Finding(exc.code, Severity.ERROR, "concept_ancestor", report.layer, str(exc))
-        )
+        finding = Finding(exc.code, Severity.ERROR, "concept_ancestor", report.layer, str(exc))
+        if finding not in findings:
+            findings.append(finding)
     else:
-        report = replace(
-            report,
-            ancestry=ancestry,
-            findings=tuple(sorted((*report.findings, *ancestry.findings), key=_finding_order)),
-        )
-
+        findings.extend(ancestry.findings)
     try:
-        structure = build_structure_closure(run.bundle, run.d, run.host)
+        build_structure_closure(run.bundle, run.d, run.host)
     except HierarchyBuildError as exc:
-        return report.with_finding(
-            Finding(exc.code, Severity.ERROR, "structure_closure", report.layer, str(exc))
-        )
-    return replace(report, structure=structure)
+        findings.append(Finding(exc.code, Severity.ERROR, "structure", report.layer, str(exc)))
+    return replace(report, findings=tuple(sorted(findings, key=_finding_order)))
 
 
 @dataclass(frozen=True)
@@ -131,7 +129,6 @@ class _Namespace:
     """One namespace table: its rows ``(id, metadata concept_id)`` and the host's ids."""
 
     table: str
-    suffix: str
     attribute: str
     host_ids: frozenset[str]
     rows: tuple[tuple[str, int], ...]
@@ -148,7 +145,7 @@ class _Run:
         self,
         bundle: DeltaBundle,
         descriptor: Descriptor,
-        host: HostVocabView,
+        host: HostVocabulary,
         known_layers: tuple[KnownLayer, ...],
         blocks: tuple[ReservedBlock, ...],
     ) -> None:
@@ -166,50 +163,34 @@ class _Run:
         self.layer_classes = {row.concept_class_id for row in bundle.concept_class}
         self.host_relationships = host.relationships()
         self.layer_relationships = {row.relationship_id: row for row in bundle.relationship}
-        self.ancestry_directions: dict[str, bool] = {}
-        try:
-            self.ancestry_directions = hierarchy_directions(
-                descriptor.hierarchy, self.host_relationships | self.layer_relationships,
-            )
-        except HierarchyBuildError as exc:
-            self.add(exc.code, Severity.ERROR, "concept_ancestor", descriptor.layer_key, str(exc))
+        self.ancestry_directions, _ = hierarchy_directions(
+            descriptor.hierarchy, self.host_relationships | self.layer_relationships,
+        )
 
-        self.other_layer_concepts = frozenset().union(*(k.concept_ids for k in known_layers))
-        self.host_concepts = host.concepts(set(self.layer_concepts) | self._referenced_ids())
-        self.new_concepts = {
-            cid
-            for cid in self.layer_concepts
-            if cid not in self.host_concepts and cid not in self.other_layer_concepts
+        self.other_concepts = {
+            cid: row for layer in known_layers for cid, row in layer.concepts_by_id.items()
         }
-        self.owned: set[int] = set()
+        self.other_layer_concepts = frozenset().union(*(k.concept_ids for k in known_layers))
+        self.references = self._references()
+        self.host_concepts = host.concepts(set(self.layer_concepts) | self._referenced_ids())
+        self.ownership = Ownership.index(
+            bundle, descriptor, self.layer_concepts, self.host_concepts.keys() | self.other_layer_concepts,
+        )
+        self.matched_overrides: set[OverrideType] = set()
 
     # -- helpers ---------------------------------------------------------------
 
-    def add(self, code: str, severity: Severity, table: str, key: Any, message: str) -> None:
+    def add(self, code: FindingCode, severity: Severity, table: str, key: Any, message: str) -> None:
         self.findings.append(Finding(code, severity, table, str(key), message))
 
+    def _references(self) -> dict[tuple[str, str], set[int]]:
+        references = reference_ids(self.bundle)
+        if self.d.supersedes is not None:
+            references["descriptor", "supersedes.concept_ids"] = set(self.d.supersedes.concept_ids)
+        return references
+
     def _referenced_ids(self) -> set[int]:
-        b = self.bundle
-        ids = {i for row in b.concept_relationship for i in (row.concept_id_1, row.concept_id_2)}
-        ids |= {i for row in b.concept_ancestor or () for i in (row.ancestor_concept_id, row.descendant_concept_id)}
-        ids |= {i for row in b.concept_synonym or () for i in (row.concept_id, row.language_concept_id)}
-        ids |= {row.vocabulary_concept_id for row in b.vocabulary}
-        ids |= {row.concept_class_concept_id for row in b.concept_class}
-        ids |= {row.relationship_concept_id for row in b.relationship}
-        ids |= {row.domain_concept_id for row in b.domain}
-        ids |= {
-            concept_id
-            for row in b.drug_strength
-            for concept_id in (
-                row.drug_concept_id,
-                row.ingredient_concept_id,
-                row.amount_unit_concept_id,
-                row.numerator_unit_concept_id,
-                row.denominator_unit_concept_id,
-            )
-            if concept_id is not None
-        }
-        return ids
+        return set().union(*self.references.values())
 
     def reverse_of(self, relationship_id: str) -> str | None:
         if relationship_id in self.layer_relationships:
@@ -222,14 +203,16 @@ class _Run:
         if concept is not None:
             return concept.concept_class_id
         host = self.host_concepts.get(concept_id)
-        return host.concept_class_id if host is not None else None
+        target = host or self.other_concepts.get(concept_id)
+        return target.concept_class_id if target is not None else None
 
     def is_valid(self, concept_id: int) -> bool:
         concept = self.layer_concepts.get(concept_id)
         if concept is not None:
             return concept.is_valid
         host = self.host_concepts.get(concept_id)
-        return host is not None and host.invalid_reason is None
+        target = host or self.other_concepts.get(concept_id)
+        return target is not None and target.is_valid
 
     def declared_semantics(self, relationship_id: str) -> str | None:
         """The declared relationship_id covering this one or its inverse, if any."""
@@ -239,17 +222,23 @@ class _Run:
         reverse = self.reverse_of(relationship_id)
         return reverse if reverse in semantics else None
 
-    def override(self, kind: OverrideType, table: str, key: Any, message: str) -> None:
-        if kind in self.d.overrides.allow:
-            self.add(f"J-OVERRIDE-{kind}", Severity.INFO, table, key, f"Declared override: {message}")
+    def override(
+        self, kind: OverrideType, table: str, key: Any, message: str,
+        *foreign_ids: int,
+    ) -> None:
+        concepts = (self.host_concepts.get(cid) or self.other_concepts.get(cid) for cid in foreign_ids)
+        vocabularies = tuple(candidate.vocabulary_id if candidate else None for candidate in concepts)
+        if self.d.overrides.permits(kind, vocabularies):
+            self.matched_overrides.add(kind)
+            self.add("OVERRIDE_DECLARED", Severity.INFO, table, key, f"{kind}: {message}")
         else:
             self.add(
-                f"J-OVERRIDE-{kind}",
-                Severity.ERROR,
-                table,
-                key,
-                f"{message} The descriptor does not allow '{kind}' overrides.",
+                "OVERRIDE_NOT_ALLOWED", Severity.ERROR, table, key,
+                f"{kind}: {message} The descriptor does not allow this override for these vocabularies.",
             )
+
+    def unsupported_override(self, kind: str, table: str, key: Any, message: str) -> None:
+        self.add("OVERRIDE_UNSUPPORTED", Severity.ERROR, table, key, f"{kind}: {message}")
 
     def active_valid_rows(self) -> Iterable[Concept_Relationship]:
         for row in self.bundle.concept_relationship:
@@ -264,17 +253,21 @@ class _Run:
         self._check_concepts()
         self._check_ranges()
         self._check_namespaces()
+        self._check_supersedes()
+        self._check_classifications()
         self._check_concept_namespaces()
         self._check_relationship_ids()
         self._check_inverses()
         self._check_references()
         self._check_flags()
+        self._check_replacements()
+        self._check_concept_codes()
         self._check_overrides()
         self._lint_relationship_usage()
         self._lint_attribute_standard()
         self._lint_duplicate_names()
         self.add(
-            "B-HOST-VERSION",
+            "HOST_VOCABULARY_VERSION",
             Severity.INFO,
             "vocabulary",
             "None",
@@ -290,29 +283,40 @@ class _Run:
         identity_declared = bool({"vocabulary_id", "release"} & manifest.keys())
         if identity_declared and (vocabulary is None or version is None):
             self.add(
-                "A-RELEASE-ID",
+                "RELEASE_ID_MISMATCH",
                 Severity.ERROR,
                 "manifest",
                 self.d.layer_key,
                 "The release does not state its vocabulary_id and release, "
                 f"so the descriptor's {self.d.layer_key} cannot be confirmed.",
             )
-        if vocabulary is not None and vocabulary not in self.d.namespaces.vocabulary_ids:
+        if vocabulary is not None and vocabulary not in {row.vocabulary_id for row in self.bundle.vocabulary}:
             self.add(
-                "A-RELEASE-ID",
+                "RELEASE_ID_MISMATCH",
                 Severity.ERROR,
                 "manifest",
                 f"vocabulary_id={vocabulary}",
-                f"The release is vocabulary '{vocabulary}', which the descriptor's "
-                "namespaces.vocabulary_ids does not list.",
+                f"The release is vocabulary '{vocabulary}', which the release VOCABULARY table does not define.",
             )
         if version is not None and version != layer.version:
             self.add(
-                "A-RELEASE-ID",
+                "RELEASE_ID_MISMATCH",
                 Severity.ERROR,
                 "manifest",
                 f"release={version}",
                 f"The release is version '{version}', but the descriptor says '{layer.version}'.",
+            )
+
+        for row in self.bundle.vocabulary:
+            actual = row.vocabulary_version
+            manifest_version = manifest.get("vocabulary_version") if version == layer.version else None
+            if actual and (
+                actual.removeprefix(f"{row.vocabulary_id} ") == layer.version or actual == manifest_version
+            ):
+                continue
+            self.add(
+                "RELEASE_ID_MISMATCH", Severity.ERROR, "vocabulary", row.vocabulary_id,
+                f"VOCABULARY version {actual!r} differs from descriptor version {layer.version!r}.",
             )
 
     def _check_duplicates(self) -> None:
@@ -341,7 +345,7 @@ class _Run:
         for table, keys in keyed:
             for key, count in sorted(Counter(keys).items(), key=lambda item: str(item[0])):
                 if count > 1:
-                    self.add("B-DUP", Severity.ERROR, table, key, f"Key appears {count} times.")
+                    self.add("DUPLICATE_KEY", Severity.ERROR, table, key, f"Key appears {count} times.")
 
     def _check_concepts(self) -> None:
         for concept_id, concept in sorted(self.layer_concepts.items()):
@@ -352,7 +356,7 @@ class _Run:
                     if host is not None
                     else "another installed layer"
                 )
-                self.override(
+                self.unsupported_override(
                     "concept_attr",
                     "concept",
                     concept_id,
@@ -360,7 +364,7 @@ class _Run:
                 )
             elif concept_id < CUSTOM_CONCEPT_FLOOR:
                 self.add(
-                    "B-RANGE-FLOOR",
+                    "ID_BELOW_CUSTOM_FLOOR",
                     Severity.ERROR,
                     "concept",
                     concept_id,
@@ -369,14 +373,12 @@ class _Run:
             elif not self.d.in_range(concept_id):
                 low, high = self.d.ids.range
                 self.add(
-                    "B-RANGE-DECL",
+                    "ID_OUTSIDE_RANGE",
                     Severity.ERROR,
                     "concept",
                     concept_id,
                     f"'{concept.concept_name}' is outside the declared range {low}-{high}.",
                 )
-            else:
-                self.owned.add(concept_id)
 
     def _check_ranges(self) -> None:
         low, high = self.d.ids.range
@@ -384,8 +386,8 @@ class _Run:
         taken = next((block for block in self.blocks if block.name == takeover), None)
         if takeover is not None and taken is None:
             self.add(
-                "B-RANGE-RESERVED",
-                Severity.WARN,
+                "ID_RANGE_RESERVED",
+                Severity.WARNING,
                 "descriptor",
                 takeover,
                 f"ids.takes_over_block names '{takeover}', which is not a known reserved block.",
@@ -396,7 +398,7 @@ class _Run:
             span = f"{block.start}-{block.end}, {block.status}"
             if block is taken:
                 self.add(
-                    "B-RANGE-RESERVED",
+                    "ID_RANGE_RESERVED",
                     Severity.INFO,
                     "descriptor",
                     block.name,
@@ -405,8 +407,8 @@ class _Run:
                 )
             else:
                 self.add(
-                    "B-RANGE-RESERVED",
-                    Severity.WARN,
+                    "ID_RANGE_RESERVED",
+                    Severity.WARNING,
                     "descriptor",
                     block.name,
                     f"The range {low}-{high} intersects reserved block {block.name} ({span}).",
@@ -423,35 +425,31 @@ class _Run:
                     f" This layer declares a takeover of {taken.name}, so the two layers are "
                     "mutually exclusive: uninstall one first."
                 )
-            self.add("B-RANGE-LAYER", Severity.ERROR, "descriptor", layer.key, message)
+            self.add("ID_RANGE_OVERLAPS_LAYER", Severity.ERROR, "descriptor", layer.key, message)
 
     def _check_namespaces(self) -> None:
         b = self.bundle
         spaces = (
             _Namespace(
                 "vocabulary",
-                "VOCAB",
                 "vocabulary_ids",
                 frozenset(self.host.vocabulary_ids()),
                 tuple((r.vocabulary_id, r.vocabulary_concept_id) for r in b.vocabulary),
             ),
             _Namespace(
                 "concept_class",
-                "CLASS",
                 "concept_class_ids",
                 frozenset(self.host.concept_class_ids()),
                 tuple((r.concept_class_id, r.concept_class_concept_id) for r in b.concept_class),
             ),
             _Namespace(
                 "relationship",
-                "REL",
                 "relationship_ids",
                 frozenset(self.host_relationships),
                 tuple((r.relationship_id, r.relationship_concept_id) for r in b.relationship),
             ),
             _Namespace(
                 "domain",
-                "DOMAIN",
                 "domain_ids",
                 frozenset(self.host.domain_ids()),
                 tuple((r.domain_id, r.domain_concept_id) for r in b.domain),
@@ -462,10 +460,9 @@ class _Run:
                 self._check_namespace_row(space, item_id, metadata_concept)
 
     def _check_namespace_row(self, space: _Namespace, item_id: str, metadata_concept: int) -> None:
-        table, suffix, attribute, host_ids = space.table, space.suffix, space.attribute, space.host_ids
-        declared: tuple[str, ...] = getattr(self.d.namespaces, attribute)
+        table, attribute, host_ids = space.table, space.attribute, space.host_ids
         if table == "vocabulary" and item_id in HOST_METADATA_VOCABULARY_IDS and item_id in host_ids:
-            self.override(
+            self.unsupported_override(
                 "metadata",
                 table,
                 item_id,
@@ -480,34 +477,60 @@ class _Run:
         if item_id in host_ids or owners:
             where = "the host" if item_id in host_ids else ", ".join(owners)
             self.add(
-                f"B-NS-{suffix}",
+                "NAMESPACE_TAKEN",
                 Severity.ERROR,
                 table,
                 item_id,
                 f"'{item_id}' is already defined by {where}.",
             )
             return
-        if item_id not in declared:
+        metadata = self.layer_concepts.get(metadata_concept) or self.host_concepts.get(metadata_concept)
+        kind = {"concept_class": "Concept Class"}.get(table, table.title())
+        if metadata is not None and (
+            metadata.domain_id != "Metadata"
+            or metadata.vocabulary_id != kind
+            or metadata.concept_class_id != kind
+            or normalised_flag(metadata.standard_concept) is not None
+        ):
             self.add(
-                "B-NS-UNDECLARED",
-                Severity.ERROR,
-                table,
-                item_id,
-                f"'{item_id}' is defined here but not listed in namespaces.{attribute}.",
+                "METADATA_CONCEPT_SHAPE", Severity.ERROR, table, item_id,
+                f"Concept {metadata_concept} must be non-standard metadata in vocabulary and class {kind!r}.",
             )
-        if metadata_concept in self.owned:
+        if metadata_concept in self.ownership.in_range:
             self.add(
-                "B-META-OWN",
+                "METADATA_CONCEPT_OWNED",
                 Severity.INFO,
                 "concept",
                 metadata_concept,
                 f"Metadata concept for {table} '{item_id}' is the layer's own.",
             )
 
+    def _check_supersedes(self) -> None:
+        scope = self.d.supersedes
+        if scope is None:
+            return
+        for field, ids, known in (
+            ("vocabulary_ids", scope.vocabulary_ids, self.host.vocabulary_ids()),
+            ("concept_class_ids", scope.concept_class_ids, self.host.concept_class_ids()),
+        ):
+            for key in sorted(set(ids) - known):
+                self.add(
+                    "REFERENCE_MISSING", Severity.ERROR, "descriptor", f"supersedes.{field}={key}",
+                    "Supersession references an unknown host namespace.",
+                )
+
+    def _check_classifications(self) -> None:
+        from gw_delta_vocab.composition.classification import classification_findings
+
+        self.findings.extend(classification_findings(self.d, self.layer_relationships))
+
     def _check_concept_namespaces(self) -> None:
         vocabularies = self.host.vocabulary_ids() | {r.vocabulary_id for r in self.bundle.vocabulary}
+        vocabularies.update(*(layer.vocabulary_ids for layer in self.known_layers))
         classes = self.host.concept_class_ids() | self.layer_classes
+        classes.update(*(layer.concept_class_ids for layer in self.known_layers))
         domains = self.host.domain_ids() | {r.domain_id for r in self.bundle.domain}
+        domains.update(*(layer.domain_ids for layer in self.known_layers))
         missing: dict[tuple[str, str], int] = Counter()
         for concept in self.layer_concepts.values():
             for column, value, known in (
@@ -519,7 +542,7 @@ class _Run:
                     missing[(column, value)] += 1
         for (column, value), count in sorted(missing.items()):
             self.add(
-                "B-REF-NAMESPACE",
+                "NAMESPACE_UNKNOWN",
                 Severity.ERROR,
                 "concept",
                 f"{column}={value}",
@@ -532,7 +555,7 @@ class _Run:
         for relationship_id, count in sorted(used.items()):
             if relationship_id not in known:
                 self.add(
-                    "B-REL-UNKNOWN",
+                    "RELATIONSHIP_UNKNOWN",
                     Severity.ERROR,
                     "concept_relationship",
                     relationship_id,
@@ -541,7 +564,7 @@ class _Run:
         for row in self.bundle.relationship:
             if row.reverse_relationship_id not in known:
                 self.add(
-                    "B-REL-UNKNOWN",
+                    "RELATIONSHIP_UNKNOWN",
                     Severity.ERROR,
                     "relationship",
                     row.relationship_id,
@@ -558,6 +581,12 @@ class _Run:
             reverse = self.reverse_of(row.relationship_id)
             if reverse is None:
                 continue
+            cid = row.concept_id_1
+            if (
+                cid == row.concept_id_2 and row.relationship_id in ("Maps to", "Mapped from")
+                and cid in self.ownership.eligible and self.layer_concepts[cid].is_standard
+            ):
+                continue
             inverse = (row.concept_id_2, row.concept_id_1, reverse)
             if inverse not in active:
                 problem = "No inverse row"
@@ -566,7 +595,7 @@ class _Run:
             else:
                 continue
             self.add(
-                "B-REL-INVERSE",
+                "RELATIONSHIP_INVERSE_MISSING",
                 Severity.ERROR,
                 "concept_relationship",
                 _edge(row),
@@ -574,126 +603,176 @@ class _Run:
             )
 
     def _check_references(self) -> None:
-        external = sorted(self._referenced_ids() - set(self.layer_concepts))
-        missing = [
-            cid for cid in external if cid not in self.host_concepts and cid not in self.other_layer_concepts
-        ]
-        for concept_id in missing:
-            self.add(
-                "B-REF-MISSING",
-                Severity.ERROR,
-                "concept_relationship",
-                concept_id,
-                "Referenced concept_id is in neither the layer, the host nor an installed layer.",
-            )
-        for concept_id in external:
-            host = self.host_concepts.get(concept_id)
-            if host is not None and host.invalid_reason is not None:
-                self.add(
-                    "B-REF-INVALID",
-                    Severity.WARN,
-                    "concept_relationship",
-                    concept_id,
-                    f"Referenced host concept '{host.concept_name}' has invalid_reason "
-                    f"'{host.invalid_reason}'.",
-                )
-        status = "all present" if not missing else f"{len(missing)} missing"
+        external = self._referenced_ids() - self.layer_concepts.keys()
+        known = self.host_concepts.keys() | self.other_layer_concepts
+        missing = external - known
+        for (table, column), ids in self.references.items():
+            for cid in sorted(ids & external):
+                host = self.host_concepts.get(cid)
+                key = f"{column}={cid}"
+                if cid in missing:
+                    self.add(
+                        "REFERENCE_MISSING", Severity.ERROR, table, key,
+                        "Referenced concept is in neither the release, host nor an installed layer.",
+                    )
+                elif host is not None and not host.is_valid:
+                    self.add(
+                        "REFERENCE_INVALID", Severity.WARNING, table, key,
+                        f"Referenced host concept {host.concept_name!r} has invalid_reason {host.invalid_reason!r}.",
+                    )
         self.add(
-            "B-EXT-COUNT",
-            Severity.INFO,
-            "concept_relationship",
-            str(len(external)),
-            f"{len(external)} external concept(s) referenced; {status}.",
+            "REFERENCES_CHECKED", Severity.INFO, "release", "concept_references",
+            f"Checked {len(external)} external concepts, with {len(missing)} missing.",
         )
+
+    def _check_concept_codes(self) -> None:
+        vocabularies = {row.vocabulary_id for row in self.bundle.vocabulary}
+        counts: Counter[tuple[str, str]] = Counter()
+        for cid in sorted(self.ownership.in_range - self.ownership.metadata):
+            row = self.layer_concepts[cid]
+            if not row.is_valid:
+                continue
+            if row.vocabulary_id not in vocabularies:
+                self.add(
+                    "CUSTOM_CONCEPT_HOST_VOCABULARY", Severity.WARNING, "concept", cid,
+                    f"New concept uses vocabulary {row.vocabulary_id!r}, which this release does not define.",
+                )
+            counts[row.vocabulary_id, row.concept_code] += 1
+        for (vocabulary, code), count in sorted(counts.items()):
+            if count > 1:
+                self.add(
+                    "DUPLICATE_CONCEPT_CODE", Severity.ERROR, "concept", f"{vocabulary}:{code}",
+                    f"{count} valid concepts share this vocabulary and concept code.",
+                )
+
+    def _mapping_target(self, row: Concept_Relationship) -> None:
+        cid = row.concept_id_2
+        target = self.layer_concepts.get(cid) or self.host_concepts.get(cid) or self.other_concepts.get(cid)
+        if target is not None and not (target.is_valid and target.is_standard):
+            self.add(
+                "MAPS_TO_TARGET_NOT_STANDARD", Severity.ERROR, "concept_relationship",
+                _edge(row), "Mapping target must be a valid standard concept.",
+            )
+
+    def _mapping_source(self, row: Concept_Relationship) -> None:
+        source = self.layer_concepts.get(row.concept_id_1)
+        if source is None or row.relationship_id != MAPS_TO:
+            return
+        if source.is_classification:
+            self.add(
+                "CLASSIFICATION_HAS_MAPS_TO", Severity.ERROR, "concept_relationship",
+                _edge(row), "A classification concept has an outgoing Maps to.",
+            )
+        elif source.is_standard and row.concept_id_2 != row.concept_id_1:
+            self.add(
+                "STANDARD_MAPS_ELSEWHERE", Severity.ERROR, "concept_relationship",
+                _edge(row), "A standard concept maps to a concept other than itself.",
+            )
 
     def _check_flags(self) -> None:
         for row in self.bundle.concept_relationship:
-            if row.relationship_id != MAPS_TO or not row.is_valid:
-                continue
-            source = self.layer_concepts.get(row.concept_id_1)
-            if source is None:
-                continue
-            if source.standard_concept == "C":
-                self.add(
-                    "B-FLAG-C-MAPS",
-                    Severity.ERROR,
-                    "concept_relationship",
-                    _edge(row),
-                    "A classification concept has an outgoing 'Maps to'.",
-                )
-            elif source.standard_concept == "S" and row.concept_id_2 != row.concept_id_1:
-                self.add(
-                    "B-FLAG-S-MAPS",
-                    Severity.ERROR,
-                    "concept_relationship",
-                    _edge(row),
-                    "A standard concept maps to a concept other than itself.",
-                )
+            if row.is_valid and row.relationship_id in {MAPS_TO, "Maps to value"}:
+                self._mapping_target(row)
+                self._mapping_source(row)
         for concept_id, concept in sorted(self.layer_concepts.items()):
-            if concept.invalid_reason == "D" and concept.standard_concept is not None:
+            if normalised_flag(concept.invalid_reason) != InvalidReasonFlag.DELETED:
+                continue
+            if normalised_flag(concept.standard_concept) is not None:
                 self.add(
-                    "B-FLAG-DEPRECATED",
-                    Severity.ERROR,
-                    "concept",
-                    concept_id,
-                    f"Deprecated concept is flagged '{concept.standard_concept}'.",
+                    "DEPRECATED_CONCEPT_FLAGGED", Severity.ERROR, "concept", concept_id,
+                    f"Deprecated concept is flagged {concept.standard_concept!r}.",
+                )
+
+    def _check_replacements(self) -> None:
+        mappings = {
+            (row.concept_id_1, row.concept_id_2) for row in self.bundle.concept_relationship
+            if row.is_valid and row.relationship_id == MAPS_TO
+        }
+        for row in self.bundle.concept_relationship:
+            source = self.layer_concepts.get(row.concept_id_1)
+            if not row.is_valid or row.relationship_id != "Concept replaced by" or source is None:
+                continue
+            key = _edge(row)
+            if (row.concept_id_1, row.concept_id_2) not in mappings:
+                self.add(
+                    "REPLACED_CONCEPT_NOT_MAPPED", Severity.WARNING, "concept_relationship", key,
+                    "Replaced concept lacks an active Maps to its successor.",
+                )
+            if normalised_flag(source.invalid_reason) != InvalidReasonFlag.UPDATED:
+                self.add(
+                    "REPLACED_CONCEPT_FLAG_INVALID", Severity.WARNING, "concept", str(source.concept_id),
+                    "Replaced concept should have invalid_reason U.",
                 )
 
     def _check_overrides(self) -> None:
         for row in self.bundle.concept_relationship:
             self._classify_relationship_row(row)
         for row in self.bundle.concept_ancestor or ():
-            if row.descendant_concept_id not in self.new_concepts:
+            if row.descendant_concept_id not in self.ownership.new:
                 self.override(
                     "ancestry",
                     "concept_ancestor",
                     f"{row.ancestor_concept_id}>{row.descendant_concept_id}",
                     "Ancestor row for a descendant the layer does not own.",
+                    row.descendant_concept_id,
                 )
         for row in self.bundle.concept_synonym or ():
-            if row.concept_id not in self.new_concepts:
+            if row.concept_id not in self.ownership.new:
                 self.override(
                     "synonym_foreign",
                     "concept_synonym",
                     f"{row.concept_id}|{row.concept_synonym_name}",
                     "Synonym for a concept the layer does not own.",
+                    row.concept_id,
                 )
+
+        for kind in sorted(set(self.d.overrides.allow) - self.matched_overrides):
+            self.add(
+                "OVERRIDE_UNUSED", Severity.WARNING, "descriptor", kind,
+                "No release rows match this override allowance.",
+            )
 
     def _classify_relationship_row(self, row: Concept_Relationship) -> None:
         """Report added or deprecated foreign edges and ancestry overrides."""
-        first_new = row.concept_id_1 in self.new_concepts
-        second_new = row.concept_id_2 in self.new_concepts
+        first_new = row.concept_id_1 in self.ownership.new
+        second_new = row.concept_id_2 in self.ownership.new
+        foreign = tuple(cid for cid in (row.concept_id_1, row.concept_id_2) if cid not in self.ownership.new)
         if not first_new and not second_new:
-            kind: OverrideType = (
-                "relationship_add_foreign" if row.is_valid else "relationship_deprecate"
-            )
-            verb = "Adds" if row.is_valid else "Deprecates"
-            self.override(
-                kind,
-                "concept_relationship",
-                _edge(row),
-                f"{verb} a relationship between two concepts the layer does not own.",
-            )
+            if row.is_valid:
+                self.override(
+                    "relationship_add_foreign", "concept_relationship", _edge(row),
+                    "Adds a relationship between concepts the layer does not own.", *foreign,
+                )
+                if self.ancestry_directions.get(row.relationship_id) is not None:
+                    self.override(
+                        "ancestry", "concept_relationship", _edge(row),
+                        "Adds ancestry between concepts the layer does not own.", *foreign,
+                    )
+            else:
+                self.unsupported_override(
+                    "relationship_deprecate", "concept_relationship", _edge(row),
+                    "Deprecates a relationship between concepts the layer does not own.",
+                )
         elif first_new != second_new and row.is_valid:
             direction = self.ancestry_directions.get(row.relationship_id)
+            reverse = self.reverse_of(row.relationship_id)
+            if direction is None and reverse is not None and reverse in self.ancestry_directions:
+                direction = not self.ancestry_directions[reverse]
             if direction is first_new:
                 self.override(
-                    "ancestry",
-                    "concept_relationship",
-                    _edge(row),
-                    "Places a concept the layer does not own under a layer concept.",
+                    "ancestry", "concept_relationship", _edge(row),
+                    "Places a foreign concept under a layer concept.", *foreign,
                 )
 
     def _lint_relationship_usage(self) -> None:
-        """B-LINT-REL-USAGE: host relationship IDs used between new class pairs."""
+        """RELATIONSHIP_USAGE_DIVERGES: host relationship IDs used between new class pairs."""
         pairs = self._host_relationship_class_pairs()
         groups: dict[str, set[tuple[str, str]]] = defaultdict(set)
         for relationship_id in sorted(pairs):
             novel = self._novel_pairs(relationship_id, pairs)
             if not novel:
                 continue
-            reverse = self.reverse_of(relationship_id) or relationship_id
-            canonical = self.declared_semantics(relationship_id) or min(relationship_id, reverse)
+            canonical = self.declared_semantics(relationship_id) or relationship_id
             if canonical != relationship_id:
                 novel = {(b, a) for a, b in novel}
             groups[canonical] |= novel
@@ -703,7 +782,7 @@ class _Run:
             declared = self.d.relationship_semantics.get(canonical)
             if declared is not None:
                 self.add(
-                    "B-LINT-REL-USAGE",
+                    "RELATIONSHIP_USAGE_DIVERGES",
                     Severity.INFO,
                     "concept_relationship",
                     canonical,
@@ -711,8 +790,8 @@ class _Run:
                 )
             else:
                 self.add(
-                    "B-LINT-REL-USAGE",
-                    Severity.WARN,
+                    "RELATIONSHIP_USAGE_DIVERGES",
+                    Severity.WARNING,
                     "concept_relationship",
                     canonical,
                     f"Class pairs the host never uses with '{canonical}': {shown}. "
@@ -750,15 +829,15 @@ class _Run:
         return used - host_pairs
 
     def _lint_attribute_standard(self) -> None:
-        """B-LINT-ATTR-STANDARD: a standard layer concept where the host targets non-standard parts."""
+        """ATTRIBUTE_TARGET_STANDARD: a standard layer concept where the host targets non-standard parts."""
         flagged: dict[int, tuple[str, str]] = {}
         for row in self.active_valid_rows():
             target = self.layer_concepts.get(row.concept_id_2)
             relationship_id = row.relationship_id
             if (
                 target is None
-                or row.concept_id_2 not in self.new_concepts
-                or target.standard_concept != "S"
+                or row.concept_id_2 not in self.ownership.new
+                or not target.is_standard
                 or relationship_id not in self.host_relationships
                 or self.declared_semantics(relationship_id) is not None
                 or row.concept_id_2 in flagged
@@ -776,8 +855,8 @@ class _Run:
                 flagged[row.concept_id_2] = (relationship_id, source_class)
         for concept_id, (relationship_id, source_class) in sorted(flagged.items()):
             self.add(
-                "B-LINT-ATTR-STANDARD",
-                Severity.WARN,
+                "ATTRIBUTE_TARGET_STANDARD",
+                Severity.WARNING,
                 "concept",
                 concept_id,
                 f"'{self.layer_concepts[concept_id].concept_name}' is standard, but the host's "
@@ -785,11 +864,11 @@ class _Run:
             )
 
     def _lint_duplicate_names(self) -> None:
-        """B-LINT-DUP-NAME: exact, case-insensitive name matches with host standard concepts."""
+        """DUPLICATE_HOST_NAME: exact, case-insensitive name matches with host standard concepts."""
         candidates = [
             self.layer_concepts[cid]
-            for cid in sorted(self.new_concepts)
-            if self.layer_concepts[cid].standard_concept == "S" and self.layer_concepts[cid].is_valid
+            for cid in sorted(self.ownership.new)
+            if self.layer_concepts[cid].is_standard and self.layer_concepts[cid].is_valid
         ]
         matches = self.host.standard_concepts_named(c.concept_name for c in candidates)
         for concept in candidates:
@@ -798,12 +877,12 @@ class _Run:
                     continue
                 self._report_duplicate(concept, host)
 
-    def _report_duplicate(self, concept: Concept, host: HostConcept) -> None:
+    def _report_duplicate(self, concept: Concept, host: Concept) -> None:
         key = f"{concept.concept_id}~{host.concept_id}"
         pair = f"'{concept.concept_name}' {concept.concept_id} and {host.vocabulary_id} {host.concept_id}"
         if self.d.supersession_covers(host.vocabulary_id, host.concept_class_id, host.concept_id):
             self.add(
-                "B-LINT-DUP-NAME",
+                "DUPLICATE_HOST_NAME",
                 Severity.INFO,
                 "concept",
                 key,
@@ -811,8 +890,8 @@ class _Run:
             )
         else:
             self.add(
-                "B-LINT-DUP-NAME",
-                Severity.WARN,
+                "DUPLICATE_HOST_NAME",
+                Severity.WARNING,
                 "concept",
                 key,
                 f"Same name and domain as a host standard concept: {pair}.",

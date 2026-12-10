@@ -1,0 +1,2 @@
+concept_id,concept_code,confidence,predicate_id,mapping_justification,mapping_provider,author_id,author_label,reviewer_id,reviewer_label,mapping_tool,mapping_tool_version
+2099100003,SAMPLE_OBSERVATION,1.0,skos:exactMatch,semapv:ManualMappingCuration,Fixture team,,Example contributor,,,Fixture builder,1.0

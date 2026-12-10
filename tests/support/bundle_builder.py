@@ -1,9 +1,4 @@
-"""Write tiny synthetic GBHI-layout releases for negative tests.
-
-The base bundle is valid against the datathon host snapshot: layer ``TST``, range
-2099000001-2099000999 (clear of every reserved block). Each negative test changes
-one thing so it triggers exactly one error code.
-"""
+"""Write small, synthetic OMOP delta releases for validation tests."""
 
 from __future__ import annotations
 
@@ -13,6 +8,8 @@ import hashlib
 import json
 from pathlib import Path
 from typing import Any
+
+from support.host import SCORE
 
 HEADERS = {
     "VOCABULARY_delta.csv": [
@@ -51,12 +48,15 @@ HEADERS = {
         "VALID_END_DATE",
         "INVALID_REASON",
     ],
+    "CONCEPT_ANCESTOR_delta.csv": [
+        "ANCESTOR_CONCEPT_ID", "DESCENDANT_CONCEPT_ID",
+        "MIN_LEVELS_OF_SEPARATION", "MAX_LEVELS_OF_SEPARATION",
+    ],
+    "DOMAIN_delta.csv": ["DOMAIN_ID", "DOMAIN_NAME", "DOMAIN_CONCEPT_ID"],
     "CONCEPT_SYNONYM_delta.csv": ["CONCEPT_ID", "CONCEPT_SYNONYM_NAME", "LANGUAGE_CONCEPT_ID"],
 }
 
 START, END = "2025-01-01", "2099-12-31"
-SCORE = 1012735  # LOINC Property "Score" in the host snapshot
-FINDING = 1029636  # LOINC Property "Finding" in the host snapshot
 
 
 def concept(
@@ -94,6 +94,10 @@ def base_tables() -> dict[str, list[list[Any]]]:
         ],
         "RELATIONSHIP_delta.csv": [],
         "CONCEPT_RELATIONSHIP_delta.csv": [
+            edge(2099000001, 2099000001, "Maps to"),
+            edge(2099000001, 2099000001, "Mapped from"),
+            edge(2099000002, 2099000002, "Maps to"),
+            edge(2099000002, 2099000002, "Mapped from"),
             edge(2099000001, SCORE, "Has property"),
             edge(SCORE, 2099000001, "Property of"),
             edge(2099000002, SCORE, "Has property"),
@@ -106,9 +110,6 @@ BASE_DESCRIPTOR = """
 [layer]
 id = "TST"
 version = "1.0"
-
-[namespaces]
-vocabulary_ids = ["TST"]
 
 [ids]
 range = [2099000001, 2099000999]

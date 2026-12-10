@@ -1,318 +1,226 @@
-"""Plan, classification, executor and publication checks for M4."""
+"""Composition through installation, registry, subprocess verification and swap."""
 
+import io
 import json
-from dataclasses import replace
 from importlib.resources import files
-from types import SimpleNamespace
 
+import duckdb
 import jsonschema
-import pytest
-from sqlalchemy.engine import URL
-from sqlalchemy.exc import IntegrityError
 
-from gw_delta_vocab.adapters.layer_db import layer_connection
-from gw_delta_vocab.adapters.omop_delta import sha256_file
-from gw_delta_vocab.composition.bootstrap import check_no_wal, check_vocab_only
-from gw_delta_vocab.composition.classification import (
-    ClassificationRow,
-    render_classifications,
-    shipped_classifications,
-)
-from gw_delta_vocab.composition.compose import _build, _existing, profile_registry
-from gw_delta_vocab.composition.dialect import DialectOps, Location
-from gw_delta_vocab.composition.executor import (
-    BaseHandle,
-    Executor,
-    ProfileOverrideError,
-)
-from gw_delta_vocab.composition.plan import (
-    CompositionDescriptor,
-    ProfileTarget,
-    build_plan,
-)
-from gw_delta_vocab.composition.registry import ProfileRegistry
-from gw_delta_vocab.config import GwDeltaVocabConfig
-from gw_delta_vocab.install import InstalledLayer, LayerStore
-from gw_delta_vocab.lock import HostIdentity, LockedLayer, VocabularyLock
-from gw_delta_vocab.plugin import plugin
+from conftest import make_stack
+from gw_delta_vocab.files import sha256_file
+from gw_delta_vocab.setup_cli import main
+from support.bundle_builder import BASE_DESCRIPTOR, base_tables, edge, write_bundle
+from support.host import FINDING, HOST_CHILD, HOST_LEAF, HOST_PARENT, LANGUAGE
 
-DIGEST = "a" * 64
-IDENTITY = HostIdentity("test host", DIGEST)
-LAYER = InstalledLayer("T", "1", "gwdv_l_t_1", "unused", DIGEST, DIGEST, "test host", 1, DIGEST, 0)
-KEY = LAYER.key
-MODELS = ("concept", "relationship", "concept_ancestor", "concept_relationship")
+A, B = 2099000001, 2099000002
 
 
-def _descriptor(role="standard"):
-    return CompositionDescriptor.model_validate({
-        "layer": {"id": "T", "version": "1", "default_role": role},
-        "caveats": [
-            {"scope": "concept", "text": "Concept caution"},
-            {"scope": "layer", "text": "Layer caution"},
-        ],
-        # M4 can read an old installed descriptor because it uses stored ancestry.
-        "relationship_semantics": {"Has part": {"closure": True}},
-    })
+def cli(stack, *args, expected=0):
+    output = io.StringIO()
+    result = main([*args, "--config-path", str(stack)], out=output)
+    assert result == expected, output.getvalue()
+    return output.getvalue()
 
 
-def _plan(mode="materialise", tables=MODELS):
-    return build_plan("default", (LAYER,), {KEY: _descriptor()}, IDENTITY, dict.fromkeys(tables, mode))
+def inputs(root, tables, suffix="", *, name="release"):
+    descriptor = root / f"{name}.toml"
+    descriptor.write_text(BASE_DESCRIPTOR + suffix, encoding="utf-8")
+    return str(write_bundle(root / name, tables)), "--descriptor", str(descriptor)
 
 
-def test_plan_hash_orders_inputs_and_ignores_physical_locations():
-    original = _plan()
-    relocated = build_plan(
-        "default", (replace(LAYER, schema_name="moved_schema", descriptor_toml="unused bytes"),),
-        {KEY: _descriptor()}, IDENTITY, dict.fromkeys(reversed(MODELS), "materialise"),
-    )
-    assert original.tables[0].sources == ("base", LAYER.schema_name)
-    assert original.derived_rows.concept_layer[0].caveat_ids == ("T@1:caveat:2",)
-    assert original.profile_hash("5.0.0", DIGEST) == relocated.profile_hash("5.0.0", DIGEST)
-    base = original.profile_hash("5.0.0", DIGEST)
-    assert base != _plan("view").profile_hash("5.0.0", DIGEST)
-    assert base != original.profile_hash("5.1.0", DIGEST)
-    assert base != original.profile_hash("5.0.0", "b" * 64)
-    changed_host = replace(original, host=replace(IDENTITY, cdm_file_sha256="b" * 64))
-    assert base != changed_host.profile_hash("5.0.0", DIGEST)
-    changed_layer = replace(original, layers=(replace(original.layers[0], ancestry_sha256="b" * 64),))
-    assert base != changed_layer.profile_hash("5.0.0", DIGEST)
+def hierarchy(tables, parent, child):
+    tables["CONCEPT_RELATIONSHIP_delta.csv"].extend([edge(parent, child, "Subsumes"), edge(child, parent, "Is a")])
 
 
-@pytest.mark.parametrize("role", ["institutional", "mapping_source"])
-def test_plan_refuses_nonstandard_role(role):
-    with pytest.raises(ValueError, match=r"M4-ROLE.*standard"):
-        build_plan("default", (LAYER,), {KEY: _descriptor(role)}, IDENTITY, {})
-
-
-def test_classification_inputs_bind_layer_id_name_and_class(tmp_path):
-    base = shipped_classifications()
-    row = ClassificationRow("Derived from", "Derived from (GBHI)", "Association", "Administrative")
-    names = {"Derived from": "Derived from (GBHI)"}
-    rendered = render_classifications(base, (row,), names)
-    assert rendered.sha256 != base.sha256
-    assert rendered == render_classifications(base, (row, row), names)
-    location = tmp_path / "predclass"
-    rendered.write(location)
-    assert (location / "predicate_classification.csv").read_bytes() == base.classes
-    assert (location / "predicate_mapping.csv").read_bytes().endswith(
-        b"Association,Administrative,Derived from,Derived from (GBHI),,,,,\n"
-    )
-    with pytest.raises(ValueError, match="M4-CLASS-NAME"):
-        render_classifications(base, (row,), {"Derived from": "Wrong name"})
-    with pytest.raises(ValueError, match="M4-CLASS-PAIR"):
-        render_classifications(base, (replace(row, subkind="Other"),), names)
-
-
-def test_lock_schema_and_canonical_rebuild():
-    contracts = files("gw_delta_vocab").joinpath("resources", "contracts")
-    schema = json.loads(contracts.joinpath("vocab.lock.schema.json").read_bytes())
-    validator = jsonschema.Draft202012Validator(schema)
-    validator.check_schema(schema)
-    for name in ("host-only", "host-gbhi", "hold"):
-        content = contracts.joinpath("fixtures", f"{name}.vocab.lock.json").read_bytes()
-        value = json.loads(content)
-        validator.validate(value)
-        assert value["contract_version"] == schema["contract_version"]
-        if name != "hold":
-            lock = VocabularyLock(
-                value["profile"], value["profile_hash"], HostIdentity(**value["host"]),
-                tuple(LockedLayer(**layer) for layer in value["layers"]),
-                value["classification_sha256"],
-            )
-            assert lock.to_bytes() == content
-            assert replace(lock).to_bytes() == content
-    assert not validator.is_valid(value | {"classification_sha256": "invalid"})
-
-
-def _tables(connection, schema: str, constrained: bool = False):
-    prefix = f"{schema}."
-    fk = f" REFERENCES {prefix}concept(concept_id)" if constrained else ""
-    connection.exec_driver_sql(
-        f"CREATE TABLE {prefix}concept (concept_id INTEGER PRIMARY KEY, code VARCHAR, name VARCHAR)"
-    )
-    connection.exec_driver_sql(
-        f"CREATE TABLE {prefix}relationship (relationship_id VARCHAR PRIMARY KEY, concept_id INTEGER{fk})"
-    )
-    connection.exec_driver_sql(
-        f"CREATE TABLE {prefix}concept_ancestor (ancestor_concept_id INTEGER{fk}, "
-        f"descendant_concept_id INTEGER{fk}, PRIMARY KEY (ancestor_concept_id, descendant_concept_id))"
-    )
-    connection.exec_driver_sql(
-        f"CREATE TABLE {prefix}concept_relationship (concept_id_1 INTEGER{fk}, concept_id_2 INTEGER{fk}, "
-        "relationship_id VARCHAR, PRIMARY KEY (concept_id_1, concept_id_2, relationship_id))"
-    )
-
-
-def _insert_fixture(connection, base: str | None = "main"):
-    schema = LAYER.schema_name
-    if base is not None:
-        connection.exec_driver_sql(f"INSERT INTO {base}.concept VALUES (1, 'base', NULL)")
-    connection.exec_driver_sql(f"CREATE SCHEMA {schema}")
-    _tables(connection, schema)
-    connection.exec_driver_sql(
-        f"INSERT INTO {schema}.concept VALUES (1, 'base', NULL), (2, 'delta', 'Delta'), (3, 'rel', 'Added')"
-    )
-    connection.exec_driver_sql(f"INSERT INTO {schema}.relationship VALUES ('Added', 3)")
-    connection.exec_driver_sql(f"INSERT INTO {schema}.concept_ancestor VALUES (1, 2)")
-    connection.exec_driver_sql(f"INSERT INTO {schema}.concept_relationship VALUES (1, 2, 'Added')")
-
-
-QUERIES = (
-    "SELECT concept_id, name FROM {s}.concept WHERE concept_id = 2",
-    "SELECT concept_id FROM {s}.concept WHERE code = 'base'",
-    "SELECT concept_id FROM {s}.concept WHERE name = 'Delta'",
-    "SELECT descendant_concept_id FROM {s}.concept_ancestor WHERE ancestor_concept_id = 1",
-    "SELECT concept_id FROM {s}.relationship JOIN {s}.concept_relationship USING (relationship_id)",
-)
-
-
-def test_view_and_materialise_query_parity():
-    with layer_connection(URL.create("duckdb", database=":memory:"), read_only=False) as connection:
-        connection.exec_driver_sql("CREATE SCHEMA host")
-        _tables(connection, "host")
-        _insert_fixture(connection, "host")
-        base = BaseHandle(Location("host"), in_place=False)
-        layers = {LAYER.schema_name: Location(LAYER.schema_name)}
-        results = []
-        for mode, schema in (("view", "views"), ("materialise", "materialised")):
-            connection.exec_driver_sql(f"CREATE SCHEMA {schema}")
-            Executor(DialectOps()).execute(connection, _plan(mode), base, Location(schema), layers)
-            results.append([connection.exec_driver_sql(sql.format(s=schema)).all() for sql in QUERIES])
-        assert results[0] == results[1] == [[(2, "Delta")], [(1,)], [(2,)], [(2,)], [(3,)]]
-
-
-def test_materialised_recipe_creates_indexes():
-    with layer_connection(URL.create("duckdb", database=":memory:"), read_only=False) as connection:
-        connection.exec_driver_sql("CREATE SCHEMA host")
-        _tables(connection, "host")
-        _insert_fixture(connection, "host")
-        plan = _plan(tables=("concept",))
-        plan = replace(plan, tables=(replace(plan.tables[0], indexes=(("code",),)),))
-        Executor(DialectOps()).execute(
-            connection, plan, BaseHandle(Location("host"), False), Location("main"),
-            {LAYER.schema_name: Location(LAYER.schema_name)},
-        )
-        assert connection.exec_driver_sql(
-            "SELECT index_name FROM duckdb_indexes() WHERE table_name = 'concept'"
-        ).all() == [("ix_concept_code",)]
-
-
-def test_in_place_orders_relationship_concept_before_foreign_key():
-    with layer_connection(URL.create("duckdb", database=":memory:"), read_only=False) as connection:
-        _tables(connection, "main", constrained=True)
-        _insert_fixture(connection)
-        target = Location("main")
-        Executor(DialectOps()).execute(
-            connection, _plan(), BaseHandle(target, in_place=True), target,
-            {LAYER.schema_name: Location(LAYER.schema_name)},
-        )
-        assert connection.exec_driver_sql("SELECT * FROM main.relationship").all() == [("Added", 3)]
-        assert connection.exec_driver_sql("SELECT count(*) FROM main.concept").scalar_one() == 3
-        with pytest.raises(IntegrityError, match="foreign key"):
-            connection.exec_driver_sql("INSERT INTO main.relationship VALUES ('Dangling', 999)")
-
-
-@pytest.mark.parametrize("override_name", ["different", ""])
-def test_refuses_different_values_on_same_key(override_name):
-    with layer_connection(URL.create("duckdb", database=":memory:"), read_only=False) as connection:
-        _tables(connection, "main")
-        _insert_fixture(connection)
-        connection.exec_driver_sql(
-            f"UPDATE {LAYER.schema_name}.concept SET name = ? WHERE concept_id = 1", (override_name,),
-        )
-        main = Location("main")
-        with pytest.raises(ProfileOverrideError, match=r"M4-OVERRIDE concept:\(1,\)") as error:
-            Executor(DialectOps()).execute(
-                connection, _plan(), BaseHandle(main, True), main,
-                {LAYER.schema_name: Location(LAYER.schema_name)},
-            )
-        assert error.value.finding.key == "(1,)"
-        assert connection.exec_driver_sql("SELECT * FROM main.concept").all() == [(1, "base", None)]
-
-
-def test_refuses_wal_and_clinical_tables(tmp_path):
-    source = tmp_path / "base.duckdb"
-    source.with_suffix(".duckdb.wal").touch()
-    with pytest.raises(ValueError, match="M4-HOST-WAL"):
-        check_no_wal(source)
-    with layer_connection(URL.create("duckdb", database=":memory:"), read_only=False) as connection:
-        connection.exec_driver_sql("CREATE TABLE person (person_id INTEGER)")
-        with pytest.raises(ValueError, match=r"M4-HOST-TABLES.*main\.person"):
-            check_vocab_only(connection, DialectOps())
-
-
-def test_refuses_protected_files_and_hardlink_aliases(tmp_path):
-    directory = tmp_path / "profiles"
-    directory.mkdir()
+def test_round_trip_applies_all_additive_overrides_and_supersession(tmp_path):
+    stack = make_stack(tmp_path, baseline=True, served=True)
     host = tmp_path / "host.duckdb"
-    host.touch()
-    layer_url = URL.create("duckdb", database=str(tmp_path / "layers.duckdb"))
-    store = LayerStore(layer_url, "gwdv_state", (host,))
-    with pytest.raises(ValueError, match="contains a host or layer_db file"):
-        profile_registry(GwDeltaVocabConfig(profiles_dir=str(tmp_path)), store)
-    (directory / "host-alias").hardlink_to(host)
-    with pytest.raises(ValueError, match="contains a host or layer_db alias"):
-        profile_registry(GwDeltaVocabConfig(profiles_dir=str(directory)), store)
+    original_host = sha256_file(host)
+    tables = base_tables()
+    tables["CONCEPT_RELATIONSHIP_delta.csv"] = [
+        row for row in tables["CONCEPT_RELATIONSHIP_delta.csv"] if row[:2] != [A, A]
+    ]
+    hierarchy(tables, A, HOST_PARENT)
+    tables["CONCEPT_RELATIONSHIP_delta.csv"] += [
+        edge(HOST_CHILD, HOST_LEAF, "Concept replaced by"), edge(HOST_LEAF, HOST_CHILD, "Concept replaces"),
+        edge(HOST_CHILD, B, "Maps to"), edge(B, HOST_CHILD, "Mapped from"),
+    ]
+    tables["CONCEPT_SYNONYM_delta.csv"] = [[HOST_LEAF, "Additional host synonym", LANGUAGE]]
+    suffix = """
+[overrides]
+allow = ["ancestry", "relationship_add_foreign", "synonym_foreign"]
+
+[overrides.vocabularies]
+ancestry = ["HOST"]
+relationship_add_foreign = ["HOST"]
+synonym_foreign = ["HOST"]
+
+[supersedes]
+concept_ids = [701, 702]
+"""
+    args = inputs(tmp_path, tables, suffix)
+    cli(stack, "install", *args)
+    profile = json.loads(cli(stack, "compose", "--json"))
+    assert {row["code"] for row in profile["findings"]} == {"HOST_CONCEPT_SUPERSEDED", "MAPS_TO_SELF_DERIVED"}
+    with duckdb.connect(profile["path"], read_only=True) as db:
+        assert db.execute("SELECT relationship_id FROM concept_relationship WHERE concept_id_1 = ? AND concept_id_2 = ? ORDER BY 1", [A, A]).fetchall() == [("Mapped from",), ("Maps to",)]
+        assert db.execute("SELECT standard_concept FROM concept WHERE concept_id = ?", [HOST_PARENT]).fetchone() == ("S",)
+        assert db.execute("SELECT standard_concept, invalid_reason FROM concept WHERE concept_id = ?", [HOST_CHILD]).fetchone() == (None, None)
+        assert db.execute("SELECT concept_id_2 FROM concept_relationship WHERE concept_id_1 = ? AND relationship_id = 'Maps to'", [HOST_CHILD]).fetchall() == [(B,)]
+        assert db.execute("SELECT count(*) FROM concept_relationship WHERE concept_id_1 = ? AND concept_id_2 = ? AND relationship_id = 'Concept replaced by'", [HOST_CHILD, HOST_LEAF]).fetchone() == (1,)
+        assert db.execute("SELECT concept_synonym_name FROM concept_synonym WHERE concept_id = ?", [HOST_LEAF]).fetchone() == ("Additional host synonym",)
+        assert db.execute("SELECT min_levels_of_separation FROM concept_ancestor WHERE ancestor_concept_id = ? AND descendant_concept_id = ?", [B, HOST_LEAF]).fetchone() == (1,)
+        assert db.execute("SELECT count(*) FROM concept_ancestor WHERE ancestor_concept_id = ? OR descendant_concept_id = ?", [HOST_CHILD, HOST_CHILD]).fetchone() == (0,)
+        assert db.execute("SELECT min_levels_of_separation FROM concept_ancestor WHERE ancestor_concept_id = ? AND descendant_concept_id = ?", [A, HOST_LEAF]).fetchone() == (3,)
+    assert sha256_file(host) == original_host
+    lock = json.loads(open(profile["lock_path"], encoding="utf-8").read())
+    schema = files("gw_delta_vocab").joinpath("resources/contracts/vocab.lock.schema.json")
+    jsonschema.Draft202012Validator(json.loads(schema.read_text())).validate(lock)
+    assert [row["id"] for row in lock["layers"]] == ["TST"]
+    assert json.loads(cli(stack, "compose", "--json"))["already_built"]
+    assert json.loads(cli(stack, "profiles", "--json"))[0]["served"]
+    serving = (tmp_path / "serve.toml").read_text()
+    assert "layer_db" in serving
+    assert "serve_config" not in serving and "profiles_dir" not in serving
 
 
-def test_build_registry_supports_a_custom_state_schema(tmp_path):
-    registry = ProfileRegistry(tmp_path, "gwdv_profile_builds")
-    target = ProfileTarget("duckdb", tmp_path / "profile.duckdb", "default", DIGEST)
-    lock = VocabularyLock("default", DIGEST, IDENTITY, (), DIGEST)
-    with registry.locked_directory():
-        registry.record(target, lock)
-    record, = registry.records(DIGEST)
-    assert record.profile == "default"
-    assert record.lock_sha256 == lock.sha256
+def test_host_upgrade_rebuilds_and_prune_keeps_served_build(tmp_path):
+    stack = make_stack(tmp_path, baseline=True, served=True)
+    tables = base_tables()
+    hierarchy(tables, HOST_CHILD, A)
+    cli(stack, "install", *inputs(tmp_path, tables))
+    first = json.loads(cli(stack, "compose", "--json"))
+    with duckdb.connect(str(tmp_path / "host.duckdb")) as db:
+        db.execute("UPDATE concept_ancestor SET max_levels_of_separation = 4 WHERE ancestor_concept_id = ? AND descendant_concept_id = ?", [HOST_PARENT, HOST_CHILD])
+    second = json.loads(cli(stack, "compose", "--json"))
+    assert second["hash"] != first["hash"]
+    with duckdb.connect(second["path"], read_only=True) as db:
+        actual = db.execute("SELECT min_levels_of_separation, max_levels_of_separation FROM concept_ancestor WHERE ancestor_concept_id = ? AND descendant_concept_id = ?", [HOST_PARENT, A]).fetchone()
+    assert actual == (2, 5)
+    records = json.loads(cli(stack, "profiles", "--prune", "--keep", "0", "--json"))
+    assert len(records) == 1 and records[0]["served"]
 
 
-def test_refuses_unknown_target(tmp_path):
-    target = ProfileTarget("duckdb", tmp_path / "unknown.duckdb", "default", DIGEST)
-    target.path.touch()
-    with pytest.raises(ValueError, match="M4-UNKNOWN"):
-        _existing(ProfileRegistry(tmp_path, "gwdv_state"), target, VocabularyLock("default", DIGEST, IDENTITY, (), DIGEST))
+def test_compose_dry_run_and_supersession_rejects_out_of_scope_crosswalk(tmp_path):
+    stack = make_stack(tmp_path, baseline=True)
+    tables = base_tables()
+    tables["CONCEPT_RELATIONSHIP_delta.csv"] += [edge(HOST_CHILD, A, "Maps to"), edge(A, HOST_CHILD, "Mapped from")]
+    rejected = inputs(tmp_path, tables, '\n[supersedes]\nconcept_ids = [701]\n', name="bad")
+    report = json.loads(cli(stack, "install", *rejected, "--json", expected=1))
+    assert any(row["code"] == "SUPERSESSION_OUT_OF_SCOPE" for row in report["findings"])
+    cli(stack, "install", *inputs(tmp_path, base_tables()))
+    preview = json.loads(cli(stack, "compose", "--dry-run", "--json"))
+    assert preview["dry_run"]
+    assert not (tmp_path / "profiles").exists()
 
 
-def test_insert_failure_removes_build_and_state(tmp_path, monkeypatch):
-    host = tmp_path / "host.duckdb"
-    layer = tmp_path / "layers.duckdb"
-    registry = ProfileRegistry(tmp_path / "outputs", "gwdv_state")
-    with layer_connection(URL.create("duckdb", database=str(host)), read_only=False) as connection:
-        _tables(connection, "main", constrained=True)
-        connection.exec_driver_sql("INSERT INTO main.concept VALUES (1, 'base', NULL)")
-    with layer_connection(URL.create("duckdb", database=str(layer)), read_only=False) as connection:
-        _insert_fixture(connection, None)
-
-    original_append = DialectOps.append
-    seen = []
-
-    def forced_failure(connection, target, rows):
-        if target.name == "relationship":
-            assert connection.exec_driver_sql("SELECT count(*) FROM main.concept").scalar_one() == 3
-            seen.append(target.name)
-            raise RuntimeError("forced mid-insert failure")
-        return original_append(connection, target, rows)
-
-    monkeypatch.setattr(DialectOps, "append", staticmethod(forced_failure))
-    plan = replace(_plan(), host=HostIdentity("test host", sha256_file(host)))
-    lock = VocabularyLock("default", DIGEST, plan.host, plan.layers, DIGEST)
-    target = ProfileTarget("duckdb", registry.directory / "profile.duckdb", "default", DIGEST)
-    layer_sha = sha256_file(layer)
-    with registry.locked_directory(), pytest.raises(RuntimeError, match="forced mid-insert failure"):
-        _build(SimpleNamespace(), registry, target, lock, plan, shipped_classifications(), host, layer, DialectOps(), 0)
-    assert seen == ["relationship"]
-    assert not list(registry.directory.iterdir())
-    assert registry.records() == ()
-    assert sha256_file(host) == plan.host.cdm_file_sha256
-    assert sha256_file(layer) == layer_sha
+def test_compose_refuses_unowned_serve_config(tmp_path):
+    stack = make_stack(tmp_path, baseline=True, served=True)
+    target = tmp_path / "serve.toml"
+    target.write_text("# user-owned file\n")
+    cli(stack, "compose", expected=2)
+    assert target.read_text() == "# user-owned file\n"
 
 
-def test_compose_setup_step_runs_cli(tmp_path):
-    step, = plugin.setup_steps
-    assert step.key == "gw_delta_vocab_compose"
-    config = str(tmp_path / "stack.toml")
-    plan = step.build_plan({}, config)
-    command, = plan.steps
-    assert command.command.argv[1:] == (
-        "-m", "gw_delta_vocab.setup_cli", "compose", "--config-path", config,
-    )
+def test_example_profile_derives_self_mappings_without_retiring_host_overlap(tmp_path):
+    from conftest import EXAMPLE_DESCRIPTOR, EXAMPLE_RELEASE
+
+    stack = make_stack(tmp_path, layers=("EXAMPLE",), baseline=True)
+    cli(stack, "install", str(EXAMPLE_RELEASE), "--descriptor", str(EXAMPLE_DESCRIPTOR))
+    profile = json.loads(cli(stack, "compose", "--json"))
+    mapping, = [row for row in profile["findings"] if row["code"] == "MAPS_TO_SELF_DERIVED"]
+    assert mapping["message"].startswith("Derived 6 self mapping")
+    assert not any(row["code"] == "HOST_CONCEPT_SUPERSEDED" for row in profile["findings"])
+    with duckdb.connect(profile["path"], read_only=True) as db:
+        assert db.execute("SELECT standard_concept FROM concept WHERE concept_id = ?", [FINDING]).fetchone() == ("S",)
+        assert db.execute("SELECT count(*) FROM concept_override").fetchone() == (0,)
+        assert db.execute("SELECT count(*) FROM concept_ancestor a JOIN concept_layer l "
+                          "ON a.descendant_concept_id = l.concept_id").fetchone() == (7,)
+
+
+def test_via_maps_to_updates_both_relationship_directions(tmp_path):
+    from support.bundle_builder import concept
+
+    stack = make_stack(tmp_path, baseline=True)
+    nonstandard = 2099000003
+    tables = base_tables()
+    tables["CONCEPT_delta.csv"].append(concept(nonstandard, "Parent source", standard=""))
+    tables["CONCEPT_RELATIONSHIP_delta.csv"] += [
+        edge(nonstandard, HOST_CHILD, "Maps to"), edge(HOST_CHILD, nonstandard, "Mapped from"),
+    ]
+    hierarchy(tables, nonstandard, A)
+    args = inputs(tmp_path, tables, '\n[hierarchy]\nmodes = ["grafted", "via_maps_to"]\n')
+    cli(stack, "install", *args)
+    profile = json.loads(cli(stack, "compose", "--json"))
+    with duckdb.connect(profile["path"], read_only=True) as db:
+        assert db.execute("SELECT concept_id_2 FROM concept_relationship WHERE concept_id_1 = ? AND relationship_id = 'Is a'", [A]).fetchall() == [(HOST_CHILD,)]
+        assert db.execute("SELECT concept_id_1 FROM concept_relationship WHERE concept_id_2 = ? AND relationship_id = 'Subsumes'", [A]).fetchall() == [(HOST_CHILD,)]
+        assert db.execute("SELECT min_levels_of_separation FROM concept_ancestor WHERE ancestor_concept_id = ? AND descendant_concept_id = ?", [HOST_PARENT, A]).fetchone() == (2,)
+
+
+def test_profile_key_conflict_after_host_upgrade(tmp_path):
+    stack = make_stack(tmp_path, baseline=True)
+    cli(stack, "install", *inputs(tmp_path, base_tables()))
+    layer_store = tmp_path / "layers.duckdb"
+    with duckdb.connect(str(layer_store), read_only=True) as db:
+        schema = db.execute("SELECT schema_name FROM gwdv_state.layer").fetchone()[0]
+        values = db.execute(f"SELECT * FROM {schema}.concept WHERE concept_id = ?", [A]).fetchone()
+    with duckdb.connect(str(tmp_path / "host.duckdb")) as db:
+        db.execute("INSERT INTO concept VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", values)
+        db.execute("UPDATE concept SET concept_name = 'Unrelated host concept' WHERE concept_id = ?", [A])
+    result = json.loads(cli(stack, "compose", "--json", expected=1))
+    assert {row["code"] for row in result["findings"]} == {"PROFILE_KEY_CONFLICT"}
+    assert not list((tmp_path / "profiles").glob("gwdv_p_*"))
+
+
+def test_compose_recovers_a_missing_lock_when_rebuild_is_requested(tmp_path):
+    stack = make_stack(tmp_path, baseline=True)
+    cli(stack, "install", *inputs(tmp_path, base_tables()))
+    first = json.loads(cli(stack, "compose", "--json"))
+    from pathlib import Path
+
+    Path(first["lock_path"]).unlink()
+    assert not json.loads(cli(stack, "profiles", "--json"))[0]["exists"]
+    cli(stack, "compose", expected=2)
+    rebuilt = json.loads(cli(stack, "compose", "--rebuild", "--json"))
+    assert rebuilt["hash"] == first["hash"] and not rebuilt["already_built"]
+    assert Path(rebuilt["lock_path"]).is_file()
+
+
+def test_a_moved_profile_directory_is_reused_and_pruned(tmp_path):
+    import shutil
+    from pathlib import Path
+
+    first_dir, moved_dir = tmp_path / "first", tmp_path / "moved"
+    stack = make_stack(first_dir, baseline=True)
+    cli(stack, "install", *inputs(first_dir, base_tables()))
+    first = json.loads(cli(stack, "compose", "--json"))
+    shutil.copytree(first_dir, moved_dir)
+    moved = moved_dir / "build.toml"
+    moved.write_text(moved.read_text().replace(first_dir.as_posix(), moved_dir.as_posix()))
+    second = json.loads(cli(moved, "compose", "--json"))
+    assert second["hash"] == first["hash"] and second["already_built"]
+    assert Path(second["path"]).parent == moved_dir / "profiles"
+    listed, = json.loads(cli(moved, "profiles", "--json"))
+    assert listed["exists"] and Path(listed["path"]).parent == moved_dir / "profiles"
+    cli(moved, "compose", "--rebuild")
+    assert json.loads(cli(moved, "profiles", "--prune", "--keep", "0", "--json")) == []
+
+
+def test_unrecorded_profile_files_are_rebuilt_and_pruned(tmp_path):
+    from pathlib import Path
+
+    stack = make_stack(tmp_path, baseline=True)
+    cli(stack, "install", *inputs(tmp_path, base_tables()))
+    first = json.loads(cli(stack, "compose", "--json"))
+    registry = tmp_path / "profiles" / "profile_builds.duckdb"
+    registry.unlink()
+    assert "No built profiles" in cli(stack, "profiles")
+    cli(stack, "compose", expected=2)
+    rebuilt = json.loads(cli(stack, "compose", "--rebuild", "--json"))
+    assert rebuilt["hash"] == first["hash"] and not rebuilt["already_built"]
+    assert json.loads(cli(stack, "profiles", "--json"))[0]["exists"]
+    registry.unlink()
+    cli(stack, "profiles", "--prune", "--keep", "0")
+    assert not Path(first["path"]).exists() and not Path(first["lock_path"]).exists()

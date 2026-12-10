@@ -1,32 +1,16 @@
-"""Resolve plugin directory paths against the active stack config file."""
+"""Resolve plugin paths against the active stack configuration."""
 
-from __future__ import annotations
-
-import os
 from pathlib import Path
 
-
-def resolve_descriptors_dir(
-    configured: str | None, config_path: Path | None = None
-) -> Path | None:
-    return resolve_stack_directory(configured, config_path, "descriptor directory")
+from groundworkers.plugins import GroundworkersError
+from oa_configurator import active_config_path
 
 
-def resolve_stack_directory(
-    configured: str | None, config_path: Path | None, setting: str
-) -> Path | None:
-    """Resolve a relative directory against its stack configuration."""
+def resolve_stack_directory(configured: str | None, config_path: Path | None, setting: str) -> Path | None:
+    """Resolve relative paths beside the loaded or active configuration."""
     if configured is None:
         return None
     if not configured.strip():
-        raise ValueError(f"The configured {setting} is empty.")
-
-    candidate = Path(configured).expanduser()
-    if candidate.is_absolute():
-        return candidate
-
-    active_path = os.environ.get("OA_CONFIG_PATH")
-    if config_path is None and active_path:
-        config_path = Path(active_path).expanduser()
-    base = config_path.parent if config_path is not None else Path.cwd()
-    return (base / candidate).resolve()
+        raise GroundworkersError("INVALID_INPUT", "Configured path is empty.", target=setting)
+    path = Path(configured).expanduser()
+    return path if path.is_absolute() else (config_path or active_config_path()).parent / path

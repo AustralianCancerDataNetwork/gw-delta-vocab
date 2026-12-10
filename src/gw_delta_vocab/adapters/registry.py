@@ -3,9 +3,11 @@
 from dataclasses import dataclass
 
 from oa_configurator import ResolvedCDMDatabase
-from sqlalchemy import column, inspect, select, table
+from sqlalchemy import inspect, select
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
+
+from gw_delta_vocab.adapters.layer_tables import registry_tables
 
 
 class LayerRegistryUnavailable(Exception):
@@ -27,13 +29,7 @@ class LayerRegistry:
         ):
             raise LayerRegistryUnavailable("The layer database must be a DuckDB file.")
 
-        registry = table(
-            "layer",
-            column("layer_id"),
-            column("version"),
-            column("status"),
-            schema=self.state_schema,
-        )
+        registry, _ = registry_tables(self.state_schema)
         try:
             engine = target.create_engine(connect_args={"read_only": True})
             try:

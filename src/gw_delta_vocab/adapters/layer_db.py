@@ -1,21 +1,28 @@
 """DuckDB file handling and ownership checks for the out-of-process layer store."""
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Generator, Iterable
 from contextlib import contextmanager
 from pathlib import Path
 
+from groundworkers.plugins import GroundworkersError
 from sqlalchemy import Connection, column, create_engine, select, table
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.pool import NullPool
 
 
-class LayerStoreError(ValueError):
+class LayerStoreError(GroundworkersError):
     """A layer database cannot be used safely."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__("INVALID_INPUT", message, target="layer_db")
 
 
 class LayerConnectionError(LayerStoreError):
-    """An operation on the layer database failed through SQLAlchemy."""
+    """An operation on a profile or layer database failed."""
+
+    def __init__(self, message: str, *, target: str | None, retryable: bool) -> None:
+        GroundworkersError.__init__(self, "BACKEND_UNAVAIL" if retryable else "QUERY_ERROR", message, target=target)
 
 
 def duckdb_file(url: str | URL) -> Path | None:
@@ -65,7 +72,7 @@ def check_database_ownership(connection: Connection, path: Path) -> None:
 
 
 @contextmanager
-def layer_connection(url: URL, *, read_only: bool) -> Iterator[Connection]:
+def layer_connection(url: URL, *, read_only: bool) -> Generator[Connection]:
     engine = create_engine(
         url, connect_args={"read_only": read_only}, poolclass=NullPool
     )
@@ -73,8 +80,11 @@ def layer_connection(url: URL, *, read_only: bool) -> Iterator[Connection]:
         with engine.begin() as connection:
             yield connection
     except SQLAlchemyError as exc:
+        details = str(exc).lower()
+        busy = any(marker in details for marker in ("could not set lock", "conflicting lock", "different configuration", "lock conflict"))
         raise LayerConnectionError(
-            "The layer database operation failed. Check the file, schema and concurrent use."
+            f"DuckDB operation failed ({type(exc).__name__}).",
+            target=url.database, retryable=read_only or busy,
         ) from exc
     finally:
         engine.dispose()

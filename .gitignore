@@ -13,3 +13,4 @@ htmlcov/
 .env
 .envrc
 .DS_Store
+site/

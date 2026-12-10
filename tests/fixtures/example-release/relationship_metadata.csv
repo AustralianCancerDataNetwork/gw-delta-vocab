@@ -1,0 +1,2 @@
+concept_id_1,concept_id_2,relationship_id,confidence,predicate_id,mapping_justification,mapping_provider,author_id,author_label,reviewer_id,reviewer_label,mapping_tool,mapping_tool_version
+2099100002,2099100003,Summarizes sample,0.8,skos:relatedMatch,semapv:ManualMappingCuration,Fixture team,,Example contributor,,,Fixture builder,1.0
