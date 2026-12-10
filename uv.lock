@@ -949,7 +949,7 @@ wheels = [
 
 [[package]]
 name = "groundworkers"
-version = "0.16.0"
+version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -969,9 +969,9 @@ dependencies = [
     { name = "sqlalchemy" },
     { name = "uvicorn", extra = ["standard"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/62/84/4ef164bdf7f7ff22655a924080d923d7d892fd65f91c68f2bc1ea740af9c/groundworkers-0.16.0.tar.gz", hash = "sha256:667ce7756e53332dc76c623fec0fec21da11016952a2c2c9e24385b43419f9ad", size = 1908751, upload-time = "2026-12-08T10:11:35.805Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/34/e8/ad63b03315dfc97797f601a16562ed260c4d930869d8542f26b8a5fce4e3/groundworkers-0.17.0.tar.gz", hash = "sha256:3e92a92a44b99a50bab90900e9167fd46d98a7909a143c6d20c70c51b4f1fa28", size = 1925914, upload-time = "2026-12-10T13:05:50.5Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/09/15/020066db5b4aacc6041c48856c8731bb314e9e2b8887ba2bfe74fbcdd275/groundworkers-0.16.0-py3-none-any.whl", hash = "sha256:26948e8d85aed29288a935225d7f4c9a3370f8cdf63c94b4faca19692d534ef4", size = 374632, upload-time = "2026-12-08T10:11:34.421Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/8a/6caf29cc497b19a6e74a8f7e823e41aa56cfe7c7c7478006b5f3e0287466/groundworkers-0.17.0-py3-none-any.whl", hash = "sha256:1f3cbcb6117a8b9c2e497e1743bcc1b096c26bc9d5ecb4f361558d535282bfde", size = 384644, upload-time = "2026-12-10T13:05:48.751Z" },
 ]
 
 [package.optional-dependencies]
@@ -1016,7 +1016,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "groundworkers", extras = ["duckdb", "tui"], specifier = ">=0.15,<0.17" },
+    { name = "groundworkers", extras = ["duckdb", "tui"], specifier = ">=0.15,<0.18" },
     { name = "jsonschema", marker = "extra == 'dev'", specifier = ">=4,<5" },
     { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.6.1,<2" },
     { name = "mkdocs-material", marker = "extra == 'docs'", specifier = ">=9.7.1,<10" },
