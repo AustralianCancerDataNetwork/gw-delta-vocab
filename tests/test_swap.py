@@ -22,7 +22,7 @@ def _stack(tmp_path: Path):
         f"""
 [connections.host]
 dialect = "duckdb"
-database_name = "{tmp_path / 'host.duckdb'}"
+database_name = "{(tmp_path / 'host.duckdb').as_posix()}"
 
 [databases.cdm_db]
 kind = "cdm"

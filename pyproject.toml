@@ -7,7 +7,7 @@ license = "Apache-2.0"
 authors = [{name = "Australian Cancer Data Network"}]
 requires-python = ">=3.12"
 dependencies = [
-  "groundworkers[tui,duckdb]>=0.15,<0.16",
+  "groundworkers[tui,duckdb]>=0.15,<0.17",
   "oa-configurator>=2.1,<3",
   "omop-alchemy>=3,<4",
   "omop-graph>=5,<6",

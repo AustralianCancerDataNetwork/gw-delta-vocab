@@ -8,6 +8,6 @@ Build reproducible OMOP vocabulary profiles from a host vocabulary and selected 
 - [Operate a profile](docs/usage/operate.md)
 - [Finding reference](docs/reference/findings.md)
 
-Requires Python 3.12 or newer and Groundworkers 0.15.x (`>=0.15,<0.16`). See the [setup guide](docs/usage/first-profile.md#before-you-start) for the DuckDB host requirements.
+Requires Python 3.12 or newer and Groundworkers 0.15 or 0.16 (`>=0.15,<0.17`). See the [setup guide](docs/usage/first-profile.md#before-you-start) for the DuckDB host requirements.
 
 To preview the documentation from this checkout, run `uv sync --locked --extra docs` and then `uv run --locked --extra docs mkdocs serve`. For development commands and external integration inputs, see [Tests and contracts](docs/development/testing.md).

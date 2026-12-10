@@ -66,7 +66,7 @@ def test_refuses_different_content_under_the_same_version(
 ):
     original = load_bundle(write_bundle(tmp_path / "original"))
     file = tmp_path / "layer.delta.toml"
-    file.write_text(BASE_DESCRIPTOR)
+    file.write_text(BASE_DESCRIPTOR, newline="\n")
     descriptor = load_descriptor(file)
     store = _store(target)
     assert install(store, original, descriptor, host).layer is not None
