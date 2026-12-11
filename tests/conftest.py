@@ -5,6 +5,7 @@ import subprocess
 import sysconfig
 from pathlib import Path
 
+import duckdb
 import pytest
 
 from gw_delta_vocab.adapters.host import open_host_view
@@ -27,17 +28,49 @@ def example_descriptor():
     return load_descriptor(EXAMPLE_DESCRIPTOR)
 
 
-def make_stack(directory, *, layers=("TST",), seed=None, served=False, baseline=False):
+VECTOR_STORE = """
+embedding_model_name = "embedder"
+vector_store_name = "vectors"
+
+[connections.vectors]
+dialect = "duckdb"
+database_name = "{path}"
+
+[databases.vectors]
+kind = "generic"
+connection = "vectors"
+
+[providers.local]
+provider = "ollama"
+base_url = "http://localhost:11434"
+
+[models.embedder]
+provider = "local"
+model = "test-embedder:1"
+embedding_dim = 8
+embeddings = true
+
+[vector_stores.vectors]
+backend_type = "duckdbvss"
+database = "vectors"
+"""
+
+
+def make_stack(directory, *, layers=("TST",), seed=None, served=False, baseline=False, vectors=False, recipe=""):
     directory.mkdir(exist_ok=True)
     database = directory / "host.duckdb"
     path = directory / "build.toml"
     create_host(database, **(seed or {}))
     layer_list = ", ".join(f'"{value}"' for value in layers)
     serve = 'serve_config = "serve.toml"' if served else ""
+    vector_store = VECTOR_STORE.format(path=(directory / "vectors.duckdb").as_posix()) if vectors else ""
+    if vectors:
+        duckdb.connect(str(directory / "vectors.duckdb")).close()
     path.write_text(f"""
 [tools.groundworkers]
 cdm_db = "host"
 
+{vector_store}
 [tools.omop_graph]
 cdm_db = "host"
 
@@ -64,6 +97,7 @@ profiles_dir = "profiles"
 
 [tools.gw_delta_vocab.profiles.default]
 layers = [{layer_list}]
+{recipe}
 """, encoding="utf-8")
     path.chmod(0o600)
     if baseline:

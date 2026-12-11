@@ -59,6 +59,7 @@ class CompositionPlan:
 
     def profile_hash(
         self, versions: ComposerVersions, classification_sha256: str, vector: VectorIdentity | None,
+        embedded_layers: Sequence[str] = (),
     ) -> str:
         inputs = {
             "profile": self.profile,
@@ -70,6 +71,7 @@ class CompositionPlan:
             "omop_graph_version": versions.graph,
             "classification_sha256": classification_sha256,
             "vector": asdict(vector) if vector else None,
+            "embedded_layers": list(embedded_layers),
             "lock_contract_version": CONTRACT_VERSION,
             "provenance_contract_version": PROVENANCE_VERSION,
         }

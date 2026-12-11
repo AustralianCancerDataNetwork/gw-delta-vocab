@@ -15,6 +15,16 @@ Each layer ID has one active installed version. `gw-delta-vocab compose --profil
 
 Include any layer that supplies a concept referenced by another selected layer. An installed layer is available for selection, and the recipe determines whether its rows contribute to the profile. [Build your first profile](usage/first-profile.md)
 
+When the build configuration names an embedding model and a DuckDB vector store, compose copies the store for the profile and embeds the standard concepts of every selected layer. `embed_layers` limits this to the listed layers. The other layers' concepts stay out of embedding search, and the lock counts them as `missing_embeddings`.
+
+```toml
+[tools.gw_delta_vocab.profiles.review]
+layers = ["EXAMPLE", "LARGE"]
+embed_layers = ["EXAMPLE"]
+```
+
+With `embed_layers = []` the profile has no vector copy and serves the configured store unchanged, including vectors for host concepts that a layer retires.
+
 ## Review the combined hierarchy
 
 This example uses synthetic concept IDs. The host places concept `702` below `701`. The delta places its new standard concept `2099000001` below `702` using an `Is a` relationship and its inverse.

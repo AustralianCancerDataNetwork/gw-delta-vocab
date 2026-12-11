@@ -64,7 +64,7 @@ from gw_delta_vocab.composition.registry import (
     recover_profile,
 )
 from gw_delta_vocab.composition.swap import SwapResult, check_serve_path, swap
-from gw_delta_vocab.config import GwDeltaVocabConfig
+from gw_delta_vocab.config import GwDeltaVocabConfig, ProfileConfig
 from gw_delta_vocab.descriptor import Descriptor, parse_descriptor
 from gw_delta_vocab.files import (
     FileStamp,
@@ -130,6 +130,11 @@ class _Prepared:
     classification: ClassificationFiles
     ancestry: Ancestry
     embeddings: EmbeddingPlan
+    notes: tuple[Finding, ...] = ()
+
+    @property
+    def findings(self) -> tuple[Finding, ...]:
+        return self.ancestry.findings + self.notes
 
 
 @dataclass(frozen=True)
@@ -208,8 +213,9 @@ def _check_references(
 
 
 def _prepare_plan(
-    app: AppConfig, store: LayerStore, files: _InputFiles, profile: str, layer_ids: tuple[str, ...],
+    app: AppConfig, store: LayerStore, files: _InputFiles, profile: str, recipe: ProfileConfig,
 ) -> _Prepared:
+    layer_ids = recipe.layers
     with app.cdm_engine.connect() as connection:
         tables = check_vocab_only(connection, DuckDBCatalog())
         preserve = inspect(connection).has_table("relationship_mapping", schema="main")
@@ -225,6 +231,7 @@ def _prepare_plan(
                 target=profile, hint="Install the named layers or update the profile configuration.",
             )
         layers = tuple(by_id[layer_id] for layer_id in layer_ids)
+        notes = _unselected_notes(profile, layer_ids, by_id)
         descriptors = {layer.key: parse_descriptor(layer.descriptor_toml).descriptor for layer in layers}
         bundles = (
             tuple(
@@ -250,12 +257,42 @@ def _prepare_plan(
         raise ProfileFindingsError(failures)
     with app.cdm_session_factory() as session:
         classification = profile_classifications(session, plan.derived_rows.classification, preserve_host=preserve)
-    ids = [
-        row.concept_id for bundle, _ in bundles for row in bundle.concept
-        if row.is_standard and is_hierarchy_concept(row)
-    ]
-    embeddings = plan_embeddings(app, ids, [cid for cid, _ in ancestry.retirements])
-    return _Prepared(files, plan, classification, ancestry, embeddings)
+    embedded = recipe.embedded_layers
+    standard = {
+        layer.layer_id: [row.concept_id for row in bundle.concept if row.is_standard and is_hierarchy_concept(row)]
+        for layer, (bundle, _) in zip(layers, bundles, strict=True)
+    }
+    ids = [cid for layer_id in embedded for cid in standard[layer_id]]
+    skipped = {layer_id: len(rows) for layer_id, rows in standard.items() if layer_id not in embedded and rows}
+    # Without an embedded layer the profile serves the configured store as it is.
+    retired = [cid for cid, _ in ancestry.retirements] if embedded else []
+    vectors = plan_embeddings(app, ids, retired)
+    embeddings = replace(vectors, layers=embedded if vectors.identity else (), unembedded=sum(skipped.values()))
+    retained = len(ancestry.retirements) if not embedded and app.vector_store is not None else 0
+    notes += _skipped_notes(skipped, retained)
+    return _Prepared(files, plan, classification, ancestry, embeddings, notes)
+
+
+def _unselected_notes(profile: str, layer_ids: tuple[str, ...], installed: Iterable[str]) -> tuple[Finding, ...]:
+    if layer_ids or not (available := sorted(installed)):
+        return ()
+    return (Finding(
+        "PROFILE_HAS_NO_LAYERS", Severity.WARNING, "profile", profile,
+        f"Profile {profile!r} selects no layers, so it holds the host vocabulary only. "
+        f"Installed layers: {', '.join(available)}.",
+    ),)
+
+
+def _skipped_notes(skipped: dict[str, int], retained: int) -> tuple[Finding, ...]:
+    """Report layers left out of the profile vector store, and retirements left in the served one."""
+    parts = []
+    if skipped:
+        parts.append(f"{sum(skipped.values())} standard concepts from {', '.join(skipped)} get no profile vectors.")
+    if retained:
+        parts.append(f"{retained} retired host concepts keep their vectors in the configured store.")
+    if not parts:
+        return ()
+    return (Finding("EMBEDDINGS_SKIPPED", Severity.INFO, "concept", ",".join(skipped) or "retired", " ".join(parts)),)
 
 
 def _existing(registry: ProfileRegistry, target: ProfileTarget, lock: VocabularyLock) -> bool:
@@ -347,7 +384,7 @@ def _build(app: AppConfig, registry: ProfileRegistry, publication: _Publication)
         maintenance.verify(config, build, build.lock_path, mapping)
         _publish_verified(app, registry, publication, build, mapping)
 
-    findings = prepared.ancestry.findings
+    findings = prepared.findings
     if mapped:
         findings += (Finding(
             "MAPS_TO_SELF_DERIVED", Severity.INFO, "concept_relationship", "self",
@@ -368,13 +405,15 @@ def _publication(directory: Path, prepared: _Prepared) -> _Publication:
     plan, ancestry, embeddings = prepared.plan, prepared.ancestry, prepared.embeddings
     versions = ComposerVersions(version("omop-graph"), version("gw-delta-vocab"), version("oa-configurator"))
     classification = prepared.classification.sha256
-    digest = plan.profile_hash(versions, classification, embeddings.identity)
+    digest = plan.profile_hash(versions, classification, embeddings.identity, embeddings.layers)
     path = directory / f"gwdv_p_{plan.profile}__{digest[:16]}.duckdb"
     target = ProfileTarget("duckdb", path, plan.profile, digest)
     lock = VocabularyLock(
         plan.profile, digest, plan.host, plan.layers, classification,
         versions.composer, versions.configurator, versions.graph, ancestry.sha256, embeddings.identity,
-        len(embeddings.concepts), 0 if embeddings.identity else len(embeddings.concepts),
+        embedded_layers=embeddings.layers,
+        standard_layer_concepts=len(embeddings.concepts) + embeddings.unembedded,
+        missing_embeddings=embeddings.unembedded + (0 if embeddings.identity else len(embeddings.concepts)),
     )
     return _Publication(target, lock, prepared)
 
@@ -392,7 +431,7 @@ def _build_or_reuse(
             shutil.rmtree(stale)
     recover_profile(registry, target, lock, rebuild=rebuild)
     if _existing(registry, target, lock):
-        return ComposeResult(target, lock, already_built=True, findings=prepared.ancestry.findings)
+        return ComposeResult(target, lock, already_built=True, findings=prepared.findings)
     logger.info("Building profile %s %s", target.profile, target.short_hash)
     return _build(app, registry, publication)
 
@@ -419,11 +458,11 @@ def compose(app: AppConfig, store: LayerStore, options: ComposeOptions = Compose
     files = _InputFiles(
         host_file, layer_path, host_stamp, file_stamp(layer_path), hash_cache, cached_sha256(host_file, hash_cache),
     )
-    prepared = _prepare_plan(app, store, files, profile, config.profiles[profile].layers)
+    prepared = _prepare_plan(app, store, files, profile, config.profiles[profile])
     files.confirm()
     publication = _publication(registry.directory, prepared)
     if options.dry_run:
-        return ComposeResult(publication.target, publication.lock, findings=prepared.ancestry.findings)
+        return ComposeResult(publication.target, publication.lock, findings=prepared.findings)
     with registry.locked_directory():
         result = _build_or_reuse(app, registry, publication, rebuild=options.rebuild)
         if serve is None:

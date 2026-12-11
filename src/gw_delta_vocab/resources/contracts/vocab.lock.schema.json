@@ -1,16 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Vocabulary lock",
-  "contract_version": "2.0",
+  "contract_version": "2.1",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "contract_version", "profile", "profile_hash", "host", "layers", "classification_sha256",
     "composer_version", "configurator_version", "graph_version", "ancestry_sha256",
-    "vector", "standard_layer_concepts", "missing_embeddings"
+    "vector", "embedded_layers", "standard_layer_concepts", "missing_embeddings"
   ],
   "properties": {
-    "contract_version": {"const": "2.0"},
+    "contract_version": {"const": "2.1"},
     "profile": {"$ref": "#/$defs/identifier"},
     "profile_hash": {"$ref": "#/$defs/sha256"},
     "host": {"$ref": "#/$defs/host"},
@@ -23,6 +23,7 @@
     "standard_layer_concepts": {"type": "integer", "minimum": 0},
     "missing_embeddings": {"type": "integer", "minimum": 0},
     "vector": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/vector"}]},
+    "embedded_layers": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
     "hold": {"$ref": "#/$defs/hold"}
   },
   "$defs": {

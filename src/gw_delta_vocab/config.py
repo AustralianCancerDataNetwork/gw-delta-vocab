@@ -4,7 +4,14 @@ from pathlib import Path
 from typing import Annotated, ClassVar, Self
 
 from oa_configurator import CDMDatabaseConfig, PackageConfigBase, RefTo, StackConfig
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PrivateAttr,
+    field_validator,
+    model_validator,
+)
 
 from gw_delta_vocab.paths import resolve_stack_directory
 
@@ -13,13 +20,31 @@ class ProfileConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     layers: tuple[str, ...] = ()
+    embed_layers: tuple[str, ...] | None = Field(
+        default=None,
+        description="Layer IDs whose standard concepts compose embeds. Unset: every selected layer. "
+        "An empty list: none, and the profile serves the configured vector store unchanged.",
+    )
 
-    @field_validator("layers")
+    @field_validator("layers", "embed_layers")
     @classmethod
-    def _unique_ids(cls, layers: tuple[str, ...]) -> tuple[str, ...]:
-        if len(layers) != len(set(layers)) or any(not layer for layer in layers):
+    def _unique_ids(cls, layers: tuple[str, ...] | None) -> tuple[str, ...] | None:
+        if layers is not None and (len(layers) != len(set(layers)) or any(not layer for layer in layers)):
             raise ValueError("Profile layer IDs must be non-empty and unique.")
         return layers
+
+    @model_validator(mode="after")
+    def _embed_selected_layers(self) -> Self:
+        if self.embed_layers is not None and (unknown := set(self.embed_layers) - set(self.layers)):
+            raise ValueError(f"embed_layers names layers the profile does not select: {', '.join(sorted(unknown))}.")
+        return self
+
+    @property
+    def embedded_layers(self) -> tuple[str, ...]:
+        """Selected layer IDs to embed, in profile order."""
+        if self.embed_layers is None:
+            return self.layers
+        return tuple(layer for layer in self.layers if layer in self.embed_layers)
 
 
 class GwDeltaVocabConfig(PackageConfigBase):
