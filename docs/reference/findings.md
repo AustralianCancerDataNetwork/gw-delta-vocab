@@ -26,7 +26,7 @@ Warnings describe a reviewable condition, such as overlap or a dropped hierarchy
 | `DUPLICATE_CONCEPT_CODE` | error | Valid concepts share the same vocabulary and code. | Assign unique codes within the vocabulary. |
 | `DUPLICATE_HOST_NAME` | warning | A concept duplicates a host name and domain. | Check the overlap and declare its scope when intended. |
 | `DUPLICATE_KEY` | error | A table key appears more than once. | Keep one row per key. |
-| `EMBEDDINGS_SKIPPED` | info | The profile recipe leaves layer concepts out of the profile vector store. | Add the layers to embed_layers if embedding search should find them. |
+| `EMBEDDINGS_SKIPPED` | info | The profile recipe does not generate vectors for some selected layer concepts. | Add the layers to `embed_layers` if the profile should generate vectors for them. |
 | `FILE_AMBIGUOUS` | error | Multiple files could supply the same table. | Keep one file for each table. |
 | `FILE_MISSING` | error | A required or listed file is absent. | Restore the file or correct the manifest. |
 | `FILE_UNLISTED` | error | An intake file is absent from the manifest. | List the file with its checksum and count. |

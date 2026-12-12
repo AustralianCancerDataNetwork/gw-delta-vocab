@@ -29,29 +29,31 @@ _BATCH_SIZE = 256
 class EmbeddingPlan:
     """Vector work for one profile.
 
-    ``concepts`` come from the embedded ``layers``; ``unembedded`` counts the
-    standard concepts of selected layers left out of the profile vector store.
+    ``concepts`` come from the embedded ``layers``; ``remove_ids`` excludes
+    retired host concepts and concepts supplied only by unembedded layers.
+    ``unembedded`` counts the standard concepts of selected layers left out of
+    the profile vector store.
     Without an ``identity`` the profile serves the configured store unchanged.
     """
 
     concepts: tuple[int, ...]
-    retired: tuple[int, ...]
+    remove_ids: tuple[int, ...]
     source: Path | None = None
     identity: VectorIdentity | None = None
     layers: tuple[str, ...] = ()
     unembedded: int = 0
 
 
-def plan_embeddings(app, concepts: Sequence[int], retired: Sequence[int]) -> EmbeddingPlan:
+def plan_embeddings(app, concepts: Sequence[int], remove_ids: Sequence[int]) -> EmbeddingPlan:
     """Find a supported local vector source and record inputs to the profile hash."""
-    ids = tuple(sorted(concepts))
-    retirements = tuple(sorted(retired))
+    ids = tuple(sorted(set(concepts)))
+    removals = tuple(sorted(set(remove_ids)))
     model, store = app.embedding_model, app.vector_store
-    if (not ids and not retirements) or model is None or store is None:
-        return EmbeddingPlan(ids, retirements)
+    if (not ids and not removals) or model is None or store is None:
+        return EmbeddingPlan(ids, removals)
     source = duckdb_file(store.database.connection.url)
     if source is None:
-        return EmbeddingPlan(ids, retirements)
+        return EmbeddingPlan(ids, removals)
     check_no_wal(source)
     if not source.is_file():
         raise GroundworkersError("NOT_FOUND", "The configured vector store does not exist.", target=store.name)
@@ -61,7 +63,7 @@ def plan_embeddings(app, concepts: Sequence[int], retired: Sequence[int]) -> Emb
         document_prefix_sha256=hashlib.sha256((model.document_prefix or "").encode()).hexdigest(),
         store_sha256=cached_sha256(source),
     )
-    return EmbeddingPlan(ids, retirements, source, identity)
+    return EmbeddingPlan(ids, removals, source, identity)
 
 
 def prepare_embeddings(plan: EmbeddingPlan, destination: Path) -> None:
@@ -71,7 +73,7 @@ def prepare_embeddings(plan: EmbeddingPlan, destination: Path) -> None:
 
 
 def populate_embeddings(plan: EmbeddingPlan, config: Path) -> None:
-    """Write vector batches for selected layer IDs and remove retired candidates.
+    """Write selected layer vectors and remove excluded concept IDs.
 
     Writes defer index maintenance and the store rebuilds its index once at the
     end: DuckDB VSS rebuilds the whole HNSW index after every undeferred write.
@@ -104,11 +106,11 @@ def populate_embeddings(plan: EmbeddingPlan, config: Path) -> None:
             )
             batches = _embedded_batches(writer, plan.concepts)
             first = next(batches, None)
-            if first is None and not plan.retired:
+            if first is None and not plan.remove_ids:
                 return
-            if plan.retired:
+            if plan.remove_ids:
                 backend.delete_embeddings(
-                    model_name=writer.canonical_model_name, concept_ids=plan.retired, defer_index_update=True,
+                    model_name=writer.canonical_model_name, concept_ids=plan.remove_ids, defer_index_update=True,
                 )
             writer.bulk_upsert_concept_embeddings(
                 chain(() if first is None else (first,), batches), disable_progress=True,

@@ -251,7 +251,8 @@ def _prepare_plan(
     }
     chosen_tables = tuple(set(tables) | optional)
     plan = build_plan(profile, layers, descriptors, identity, chosen_tables, relationship_names=names)
-    ancestry = build_profile_ancestry(bundles, host, host_concepts=_check_references(bundles, host))
+    host_concepts = _check_references(bundles, host)
+    ancestry = build_profile_ancestry(bundles, host, host_concepts=host_concepts)
     failures = tuple(row for row in ancestry.findings if row.severity is Severity.ERROR)
     if failures:
         raise ProfileFindingsError(failures)
@@ -263,13 +264,24 @@ def _prepare_plan(
         for layer, (bundle, _) in zip(layers, bundles, strict=True)
     }
     ids = [cid for layer_id in embedded for cid in standard[layer_id]]
-    skipped = {layer_id: len(rows) for layer_id, rows in standard.items() if layer_id not in embedded and rows}
+    skipped = {layer_id: rows for layer_id, rows in standard.items() if layer_id not in embedded and rows}
     # Without an embedded layer the profile serves the configured store as it is.
-    retired = [cid for cid, _ in ancestry.retirements] if embedded else []
-    vectors = plan_embeddings(app, ids, retired)
-    embeddings = replace(vectors, layers=embedded if vectors.identity else (), unembedded=sum(skipped.values()))
+    remove_ids = [cid for cid, _ in ancestry.retirements] if embedded else []
+    if embedded:
+        retained_ids = set(ids) | {
+            cid for cid, concept in host_concepts.items()
+            if concept.is_standard and is_hierarchy_concept(concept)
+        }
+        remove_ids.extend(
+            cid for rows in skipped.values() for cid in rows if cid not in retained_ids
+        )
+    vectors = plan_embeddings(app, ids, remove_ids)
+    embeddings = replace(
+        vectors, layers=embedded if vectors.identity else (),
+        unembedded=sum(len(rows) for rows in skipped.values()),
+    )
     retained = len(ancestry.retirements) if not embedded and app.vector_store is not None else 0
-    notes += _skipped_notes(skipped, retained)
+    notes += _skipped_notes({layer: len(rows) for layer, rows in skipped.items()}, retained)
     return _Prepared(files, plan, classification, ancestry, embeddings, notes)
 
 
@@ -287,9 +299,9 @@ def _skipped_notes(skipped: dict[str, int], retained: int) -> tuple[Finding, ...
     """Report layers left out of the profile vector store, and retirements left in the served one."""
     parts = []
     if skipped:
-        parts.append(f"{sum(skipped.values())} standard concepts from {', '.join(skipped)} get no profile vectors.")
+        parts.append(f"{sum(skipped.values())} standard concepts from {', '.join(skipped)} are skipped by embed_layers.")
     if retained:
-        parts.append(f"{retained} retired host concepts keep their vectors in the configured store.")
+        parts.append(f"{retained} retired host concepts are not removed from the configured vector store.")
     if not parts:
         return ()
     return (Finding("EMBEDDINGS_SKIPPED", Severity.INFO, "concept", ",".join(skipped) or "retired", " ".join(parts)),)
