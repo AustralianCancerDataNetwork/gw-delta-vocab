@@ -251,7 +251,8 @@ def test_profile_without_embedded_layers_serves_the_configured_vector_store(tmp_
     cli(stack, "install", *inputs(tmp_path, superseding_tables(), SUPERSEDING))
     profile = json.loads(cli(stack, "compose", "--json"))
     skipped, = [row for row in profile["findings"] if row["code"] == "EMBEDDINGS_SKIPPED"]
-    assert skipped["key"] == "TST" and "1 retired host concepts keep their vectors" in skipped["message"]
+    assert skipped["key"] == "TST"
+    assert "1 retired host concepts are not removed from the configured vector store" in skipped["message"]
     lock = json.loads(open(profile["lock_path"], encoding="utf-8").read())
     assert lock["vector"] is None and lock["embedded_layers"] == []
     assert lock["missing_embeddings"] == lock["standard_layer_concepts"] > 0
