@@ -224,3 +224,67 @@ def test_unrecorded_profile_files_are_rebuilt_and_pruned(tmp_path):
     registry.unlink()
     cli(stack, "profiles", "--prune", "--keep", "0")
     assert not Path(first["path"]).exists() and not Path(first["lock_path"]).exists()
+
+
+SUPERSEDING = """
+[overrides]
+allow = ["relationship_add_foreign"]
+
+[overrides.vocabularies]
+relationship_add_foreign = ["HOST"]
+
+[supersedes]
+concept_ids = [702]
+"""
+
+
+def superseding_tables():
+    tables = base_tables()
+    tables["CONCEPT_RELATIONSHIP_delta.csv"] += [edge(HOST_CHILD, B, "Maps to"), edge(B, HOST_CHILD, "Mapped from")]
+    return tables
+
+
+def test_profile_without_embedded_layers_serves_the_configured_vector_store(tmp_path):
+    stack = make_stack(tmp_path, baseline=True, served=True, vectors=True, recipe="embed_layers = []")
+    vectors = tmp_path / "vectors.duckdb"
+    original = sha256_file(vectors)
+    cli(stack, "install", *inputs(tmp_path, superseding_tables(), SUPERSEDING))
+    profile = json.loads(cli(stack, "compose", "--json"))
+    skipped, = [row for row in profile["findings"] if row["code"] == "EMBEDDINGS_SKIPPED"]
+    assert skipped["key"] == "TST"
+    assert "1 retired host concepts are not removed from the configured vector store" in skipped["message"]
+    lock = json.loads(open(profile["lock_path"], encoding="utf-8").read())
+    assert lock["vector"] is None and lock["embedded_layers"] == []
+    assert lock["missing_embeddings"] == lock["standard_layer_concepts"] > 0
+    from pathlib import Path
+
+    assert not Path(profile["path"]).with_suffix(".vectors.duckdb").exists()
+    assert sha256_file(vectors) == original
+    serving = (tmp_path / "serve.toml").read_text()
+    assert vectors.as_posix() in serving and "gwdv_profile_vectors" not in serving
+
+    embedded = tmp_path / "embedded"
+    default = make_stack(embedded, baseline=True, vectors=True)
+    cli(default, "install", *inputs(embedded, superseding_tables(), SUPERSEDING))
+    planned = json.loads(cli(default, "compose", "--dry-run", "--json"))
+    assert not any(row["code"] == "EMBEDDINGS_SKIPPED" for row in planned["findings"])
+
+
+def test_embed_layers_must_name_selected_layers():
+    import pytest
+    from pydantic import ValidationError
+
+    from gw_delta_vocab.config import ProfileConfig
+
+    assert ProfileConfig(layers=("A", "B", "C"), embed_layers=("C", "A")).embedded_layers == ("A", "C")
+    assert ProfileConfig(layers=("A", "B")).embedded_layers == ("A", "B")
+    with pytest.raises(ValidationError, match="does not select: B"):
+        ProfileConfig(layers=("A",), embed_layers=("B",))
+
+
+def test_compose_warns_when_the_profile_selects_no_installed_layer(tmp_path):
+    stack = make_stack(tmp_path, layers=(), baseline=True)
+    cli(stack, "install", *inputs(tmp_path, base_tables()))
+    profile = json.loads(cli(stack, "compose", "--json"))
+    warning, = [row for row in profile["findings"] if row["code"] == "PROFILE_HAS_NO_LAYERS"]
+    assert warning["severity"] == "warning" and warning["message"].endswith("Installed layers: TST.")

@@ -4,7 +4,7 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass
 
-CONTRACT_VERSION = "2.0"
+CONTRACT_VERSION = "2.1"
 
 
 @dataclass(frozen=True)
@@ -51,6 +51,7 @@ class VocabularyLock:
     graph_version: str
     ancestry_sha256: str
     vector: VectorIdentity | None = None
+    embedded_layers: tuple[str, ...] = ()
     standard_layer_concepts: int = 0
     missing_embeddings: int = 0
     contract_version: str = CONTRACT_VERSION

@@ -28,3 +28,9 @@ name = "CVB WAVEFORM"
 start = 2081500000
 end = 2082499999
 status = "active"
+
+[[block]]
+name = "CVB DICOM"
+start = 2128000000
+end = 2128099999
+status = "active"

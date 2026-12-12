@@ -1,15 +1,16 @@
 """Stage a profile-owned embedding store using the host's registered model."""
 
 import hashlib
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from contextlib import closing
 from dataclasses import dataclass
-from itertools import batched
+from itertools import batched, chain
 from pathlib import Path
 
 from groundworkers.plugins import GroundworkersError
+from numpy.typing import NDArray
 from omop_alchemy.cdm.query import ConceptFilter
-from omop_emb import EmbeddingWriterInterface, MetricType
+from omop_emb import ConceptEmbeddingRecord, EmbeddingWriterInterface, MetricType
 from omop_emb.backends import open_vector_store_reader, open_vector_store_writer
 from omop_llm.providers import canonical_model_name
 
@@ -19,25 +20,40 @@ from gw_delta_vocab.composition.bootstrap import DuckDBBootstrap, check_no_wal
 from gw_delta_vocab.files import cached_sha256
 from gw_delta_vocab.lock import VectorIdentity
 
+EmbeddedBatch = tuple[Sequence[ConceptEmbeddingRecord], NDArray]
+_SCOPE_SIZE = 1000
+_BATCH_SIZE = 256
+
 
 @dataclass(frozen=True)
 class EmbeddingPlan:
+    """Vector work for one profile.
+
+    ``concepts`` come from the embedded ``layers``; ``remove_ids`` excludes
+    retired host concepts and concepts supplied only by unembedded layers.
+    ``unembedded`` counts the standard concepts of selected layers left out of
+    the profile vector store.
+    Without an ``identity`` the profile serves the configured store unchanged.
+    """
+
     concepts: tuple[int, ...]
-    retired: tuple[int, ...]
+    remove_ids: tuple[int, ...]
     source: Path | None = None
     identity: VectorIdentity | None = None
+    layers: tuple[str, ...] = ()
+    unembedded: int = 0
 
 
-def plan_embeddings(app, concepts: Sequence[int], retired: Sequence[int]) -> EmbeddingPlan:
+def plan_embeddings(app, concepts: Sequence[int], remove_ids: Sequence[int]) -> EmbeddingPlan:
     """Find a supported local vector source and record inputs to the profile hash."""
-    ids = tuple(sorted(concepts))
-    retirements = tuple(sorted(retired))
+    ids = tuple(sorted(set(concepts)))
+    removals = tuple(sorted(set(remove_ids)))
     model, store = app.embedding_model, app.vector_store
-    if (not ids and not retirements) or model is None or store is None:
-        return EmbeddingPlan(ids, retirements)
+    if (not ids and not removals) or model is None or store is None:
+        return EmbeddingPlan(ids, removals)
     source = duckdb_file(store.database.connection.url)
     if source is None:
-        return EmbeddingPlan(ids, retirements)
+        return EmbeddingPlan(ids, removals)
     check_no_wal(source)
     if not source.is_file():
         raise GroundworkersError("NOT_FOUND", "The configured vector store does not exist.", target=store.name)
@@ -47,7 +63,7 @@ def plan_embeddings(app, concepts: Sequence[int], retired: Sequence[int]) -> Emb
         document_prefix_sha256=hashlib.sha256((model.document_prefix or "").encode()).hexdigest(),
         store_sha256=cached_sha256(source),
     )
-    return EmbeddingPlan(ids, retirements, source, identity)
+    return EmbeddingPlan(ids, removals, source, identity)
 
 
 def prepare_embeddings(plan: EmbeddingPlan, destination: Path) -> None:
@@ -57,7 +73,11 @@ def prepare_embeddings(plan: EmbeddingPlan, destination: Path) -> None:
 
 
 def populate_embeddings(plan: EmbeddingPlan, config: Path) -> None:
-    """Write vector batches for selected layer IDs and remove retired candidates."""
+    """Write selected layer vectors and remove excluded concept IDs.
+
+    Writes defer index maintenance and the store rebuilds its index once at the
+    end: DuckDB VSS rebuilds the whole HNSW index after every undeferred write.
+    """
     if plan.identity is None:
         return
     with open_host_config(config) as app:
@@ -84,15 +104,32 @@ def populate_embeddings(plan: EmbeddingPlan, config: Path) -> None:
                 backend, record.metric_type or MetricType.COSINE, app.embedding_model,
                 cdm_session_factory=app.cdm_session_factory,
             )
-            for concepts in batched(plan.concepts, 1000):
-                scope = ConceptFilter(concept_ids=concepts, require_standard=True, require_active=True)
-                for batch in writer.get_concepts_requiring_embedding_batched(concept_filter=scope, batch_size=32):
-                    writer.embed_and_upsert_concepts(
-                        concept_ids=tuple(batch),
-                        concept_texts=tuple(row.concept_name for row in batch.values()),
-                        concept_meta=batch,
-                    )
-                if writer.count_concepts_requiring_embedding(concept_filter=scope):
+            batches = _embedded_batches(writer, plan.concepts)
+            first = next(batches, None)
+            if first is None and not plan.remove_ids:
+                return
+            if plan.remove_ids:
+                backend.delete_embeddings(
+                    model_name=writer.canonical_model_name, concept_ids=plan.remove_ids, defer_index_update=True,
+                )
+            writer.bulk_upsert_concept_embeddings(
+                chain(() if first is None else (first,), batches), disable_progress=True,
+            )
+            for concepts in batched(plan.concepts, _SCOPE_SIZE):
+                if writer.count_concepts_requiring_embedding(concept_filter=_scope(concepts)):
                     raise GroundworkersError("QUERY_ERROR", "Some profile concepts are missing vectors.", target="embeddings")
-            if plan.retired:
-                writer.delete_concept_embeddings(plan.retired)
+
+
+def _scope(concepts: Sequence[int]) -> ConceptFilter:
+    return ConceptFilter(concept_ids=tuple(concepts), require_standard=True, require_active=True)
+
+
+def _embedded_batches(writer: EmbeddingWriterInterface, concepts: Sequence[int]) -> Iterator[EmbeddedBatch]:
+    """Embed concepts that lack a current vector, one bounded scope at a time."""
+    for scope in batched(concepts, _SCOPE_SIZE):
+        for batch in writer.get_concepts_requiring_embedding_batched(concept_filter=_scope(scope), batch_size=_BATCH_SIZE):
+            yield writer.embed_concepts(
+                concept_ids=tuple(batch),
+                concept_texts=tuple(row.concept_name for row in batch.values()),
+                concept_meta=batch,
+            )

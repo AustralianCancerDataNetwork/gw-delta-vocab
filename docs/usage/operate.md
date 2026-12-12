@@ -42,7 +42,7 @@ When a new layer version is installed and queries still return the old vocabular
 | --- | --- |
 | Install succeeded and compose reports a missing reference | Look at the source table and column in the finding. Check that the selected profile includes the layer that owns the target, or that the intended host provides it. |
 | A previously working layer now causes a cycle | Read the reported concept IDs as a joined path. Check host ancestry changes and each selected layer's ancestry overrides. |
-| A concept appears in lookup and is absent from embedding search | Check the reported vector coverage. Compose can populate a profile-owned copy of a separate DuckDB vector store when its configured provider and registered embedding model are available. |
+| A concept appears in lookup and is absent from embedding search | Check the reported vector coverage and the profile's `embed_layers`. Compose can populate a profile-owned copy of a separate DuckDB vector store when its configured provider and registered embedding model are available. |
 | The profile list shows missing or invalid files | Compare the build path, lock, and serving configuration. Use `--rebuild` for a matching build with missing files or no record. Investigate a mismatched lock before switching the service. |
 | Compose refuses to replace the serve file | Use an unused file beside the build configuration. Keep service-specific settings in the build configuration so they can flow into a verified generated copy. |
 
