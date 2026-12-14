@@ -4,7 +4,7 @@ Use a review build to inspect how an approved release fits the host before routi
 
 ## Before you start
 
-Use Python 3.12 or newer and Groundworkers 0.15 or 0.16 (`>=0.15,<0.17`). The CLI uses the Groundworkers configuration API and can build the profile before the service starts. Compose expects a populated, checkpointed, vocabulary-only DuckDB host. The primary, vocabulary, and results roles must resolve to the same file and use `main`. The host needs an oa-configurator schema baseline.
+Use Python 3.12 or newer and Groundworkers 0.15 through 0.19 (`>=0.15,<0.20`). The CLI uses the Groundworkers configuration API and can build the profile before the service starts. Compose expects a populated, checkpointed, vocabulary-only DuckDB host. The primary, vocabulary, and results roles must resolve to the same file and use `main`. The host needs an oa-configurator schema baseline.
 
 Have the release directory and its `.delta.toml` descriptor ready. Use a separate DuckDB file for the layer database and a separate output directory for profile builds.
 
