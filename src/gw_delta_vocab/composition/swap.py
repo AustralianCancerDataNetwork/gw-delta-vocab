@@ -83,4 +83,5 @@ def swap(
     finally:
         candidate.unlink(missing_ok=True)
         candidate.with_name(candidate.name + '.bak').unlink(missing_ok=True)
+        candidate.with_name(candidate.name + '.lock').unlink(missing_ok=True)
     return SwapResult(serve, changed=True)
